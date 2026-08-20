@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('redirects', function (Blueprint $table) {
+            $table->id();
+
+            $table->string('old_url');
+            $table->string('new_url');
+
+            $table->unsignedSmallInteger('redirect_type')->default(301);
+
+            $table->timestamps();
+
+            $table->index('old_url');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('redirects');
+    }
+};

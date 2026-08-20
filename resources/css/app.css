@@ -1,0 +1,237 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* =========================================================
+   INSIGNIA — Global Design System
+   ========================================================= */
+
+:root {
+    --insignia-bg: #10141a;
+    --insignia-bg-soft: #151a22;
+    --insignia-bg-card: #1b212b;
+
+    --insignia-gold: #c9a15a;
+    --insignia-gold-light: #d8b574;
+
+    --insignia-white: #f5f1e8;
+    --insignia-text: #e8e4dc;
+    --insignia-muted: #9299a8;
+
+    --insignia-border: #303641;
+
+    --insignia-serif: Georgia, 'Times New Roman', serif;
+    --insignia-sans: Inter, Arial, Helvetica, sans-serif;
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--insignia-bg);
+    color: var(--insignia-text);
+    font-family: var(--insignia-sans);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+a {
+    color: inherit;
+}
+
+a:hover {
+    color: inherit;
+}
+
+/* =========================================================
+   Typography
+   ========================================================= */
+
+.insignia-serif {
+    font-family: var(--insignia-serif);
+}
+
+.insignia-gold {
+    color: var(--insignia-gold);
+}
+
+.insignia-muted {
+    color: var(--insignia-muted);
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+
+.btn-insignia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 48px;
+    padding: 12px 26px;
+
+    background: var(--insignia-gold);
+    color: #111;
+
+    border: 1px solid var(--insignia-gold);
+    border-radius: 2px;
+
+    font-weight: 600;
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.btn-insignia:hover {
+    background: var(--insignia-gold-light);
+    border-color: var(--insignia-gold-light);
+    color: #111;
+    transform: translateY(-1px);
+}
+
+.btn-insignia-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 48px;
+    padding: 12px 26px;
+
+    background: transparent;
+    color: var(--insignia-white);
+
+    border: 1px solid var(--insignia-border);
+    border-radius: 2px;
+
+    text-decoration: none;
+
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.btn-insignia-outline:hover {
+    border-color: var(--insignia-gold);
+    color: var(--insignia-gold);
+}
+
+/* =========================================================
+   Navbar
+   ========================================================= */
+
+.insignia-navbar {
+    background: var(--insignia-bg);
+    border-bottom: 1px solid var(--insignia-border);
+}
+
+.insignia-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--insignia-white);
+    font-family: var(--insignia-serif);
+    font-size: 24px;
+    font-weight: 700;
+
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+.insignia-logo-mark {
+    width: 28px;
+    height: 28px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--insignia-gold);
+    border-radius: 50%;
+
+    color: var(--insignia-gold);
+    font-family: var(--insignia-serif);
+    font-size: 15px;
+}
+
+.insignia-nav-link {
+    color: var(--insignia-muted) !important;
+    font-size: 14px;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+.insignia-nav-link:hover,
+.insignia-nav-link.active {
+    color: var(--insignia-white) !important;
+}
+
+/* =========================================================
+   Sections
+   ========================================================= */
+
+.insignia-section {
+    padding: 100px 0;
+}
+
+.insignia-section-dark {
+    background: var(--insignia-bg);
+}
+
+.insignia-section-soft {
+    background: var(--insignia-bg-soft);
+}
+
+/* =========================================================
+   Cards
+   ========================================================= */
+
+.insignia-card {
+    background: var(--insignia-bg-card);
+    border: 1px solid var(--insignia-border);
+    border-radius: 2px;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+.insignia-footer {
+    background: #0c0f14;
+    border-top: 1px solid var(--insignia-border);
+}
+
+.insignia-footer a {
+    color: var(--insignia-muted);
+    text-decoration: none;
+}
+
+.insignia-footer a:hover {
+    color: var(--insignia-gold);
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 991.98px) {
+
+    .insignia-section {
+        padding: 70px 0;
+    }
+
+    .insignia-logo {
+        font-size: 21px;
+    }
+}

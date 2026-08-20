@@ -1,0 +1,868 @@
+@extends('layouts.app')
+
+@section('title')
+    {{ $product->seo_title ?: $product->name }} — INSIGNIA
+@endsection
+
+@section('meta_description')
+    {{ $product->meta_description ?: Str::limit(strip_tags($product->description), 160) }}
+@endsection
+<style>
+    .variant-option {
+        min-width: 52px;
+        height: 44px;
+        padding: 8px 18px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;
+        color: var(--insignia-muted);
+
+        border: 1px solid var(--insignia-border);
+        border-radius: 2px;
+
+        font-size: 14px;
+        font-weight: 500;
+
+        cursor: pointer;
+
+        transition:
+            color 0.2s ease,
+            border-color 0.2s ease,
+            background 0.2s ease;
+    }
+
+    .variant-option:hover {
+        color: var(--insignia-white);
+        border-color: var(--insignia-gold);
+    }
+
+    .variant-option.active {
+        color: #111;
+        background: var(--insignia-gold);
+        border-color: var(--insignia-gold);
+    }
+
+    .variant-option.disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        text-decoration: line-through;
+    }
+</style>
+@section('content')
+
+<section class="insignia-section insignia-section-dark">
+
+    <div class="container">
+
+        {{-- Breadcrumb --}}
+        <div class="mb-5">
+
+            <a
+                href="{{ route('shop.index') }}"
+                class="text-decoration-none small"
+                style="color: var(--insignia-muted);"
+            >
+                Shop
+            </a>
+
+            <span
+                class="mx-2"
+                style="color: var(--insignia-border);"
+            >
+                /
+            </span>
+
+            @if($product->category)
+
+                <a
+                    href="{{ route('shop.category', $product->category->slug) }}"
+                    class="text-decoration-none small"
+                    style="color: var(--insignia-muted);"
+                >
+                    {{ $product->category->name }}
+                </a>
+
+                <span
+                    class="mx-2"
+                    style="color: var(--insignia-border);"
+                >
+                    /
+                </span>
+
+            @endif
+
+            <span
+                class="small"
+                style="color: var(--insignia-gold);"
+            >
+                {{ $product->name }}
+            </span>
+
+        </div>
+
+
+        <div class="row g-5">
+
+            {{-- =================================================
+                Product Gallery
+            ================================================= --}}
+            <div class="col-lg-7">
+
+                <div class="row g-3">
+
+                    @if($product->images->count())
+
+                        @foreach($product->images as $image)
+
+                            <div class="col-12">
+
+                                <div
+                                    class="insignia-card d-flex align-items-center justify-content-center overflow-hidden"
+                                    style="
+                                        min-height: 500px;
+                                        background: #151a22;
+                                    "
+                                >
+
+                                    <img
+                                        src="{{ asset('storage/' . $image->image_path) }}"
+                                        alt="{{ $image->alt_text ?: $product->name }}"
+                                        class="img-fluid"
+                                        style="
+                                            max-height: 600px;
+                                            width: 100%;
+                                            object-fit: contain;
+                                        "
+                                    >
+
+                                </div>
+
+                            </div>
+
+                        @endforeach
+
+                    @else
+
+                        <div class="col-12">
+
+                            <div
+                                class="insignia-card d-flex align-items-center justify-content-center"
+                                style="min-height: 500px;"
+                            >
+
+                                <div
+                                    class="text-center"
+                                    style="color: var(--insignia-muted);"
+                                >
+
+                                    <i class="bi bi-image fs-1"></i>
+
+                                    <div class="mt-2">
+                                        No product image available
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            </div>
+
+
+            {{-- =================================================
+                Product Information
+            ================================================= --}}
+            <div class="col-lg-5">
+
+                @if($product->category)
+
+                    <div
+                        class="small text-uppercase mb-3"
+                        style="
+                            color: var(--insignia-gold);
+                            letter-spacing: 2px;
+                        "
+                    >
+                        {{ $product->category->name }}
+                    </div>
+
+                @endif
+
+                <h1
+                    class="display-4 insignia-serif mb-3"
+                    style="
+                        color: var(--insignia-white);
+                        line-height: 1.1;
+                    "
+                >
+                    {{ $product->name }}
+                </h1>
+
+
+                {{-- Price --}}
+                <div
+                    class="fs-4 fw-semibold mb-4"
+                    style="color: var(--insignia-white);"
+                >
+                    ₹{{ number_format($product->base_price, 2) }}
+                </div>
+
+
+                {{-- Description --}}
+                @if($product->description)
+
+                    <div
+                        class="mb-4"
+                        style="
+                            color: var(--insignia-muted);
+                            line-height: 1.8;
+                        "
+                    >
+                        {!! nl2br(e($product->description)) !!}
+                    </div>
+
+                @endif
+
+
+                <hr
+                    style="
+                        border-color: var(--insignia-border);
+                        opacity: 1;
+                    "
+                >
+
+
+                {{-- Variants --}}
+                @if($product->variants->count())
+
+                    @php
+                        $sizes = $product->variants
+                            ->pluck('size')
+                            ->filter()
+                            ->unique()
+                            ->values();
+
+                        $colors = $product->variants
+                            ->pluck('color')
+                            ->filter()
+                            ->unique()
+                            ->values();
+                    @endphp
+
+
+                    {{-- SIZE --}}
+                    @if($sizes->count())
+
+                        <div class="mb-4">
+
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+
+                                <label
+                                    class="mb-0 fw-semibold"
+                                    style="color: var(--insignia-white);"
+                                >
+                                    Size
+                                </label>
+
+                                <span
+                                    id="selectedSizeLabel"
+                                    class="small  fw-semibold"
+                                    style="color: var(--insignia-muted);"
+                                >
+                                    Select size
+                                </span>
+
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                @foreach($sizes as $size)
+
+                                    <button
+                                        type="button"
+                                        class="variant-option size-option"
+                                        data-size="{{ $size }}"
+                                    >
+                                        {{ $size }}
+                                    </button>
+
+                                @endforeach
+
+                            </div>
+
+                            <div
+                                id="sizeError"
+                                class="text-danger small mt-2 d-none"
+                            >
+                                Please select a size.
+                            </div>
+
+                        </div>
+
+                    @endif
+
+
+                    {{-- COLOR --}}
+                    @if($colors->count())
+
+                        <div class="mb-4">
+
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+
+                                <label
+                                    class="mb-0 fw-semibold"
+                                    style="color: var(--insignia-white);"
+                                >
+                                    Color
+                                </label>
+
+                                <span
+                                    id="selectedColorLabel"
+                                    class="small"
+                                    style="color: var(--insignia-muted);"
+                                >
+                                    Select color
+                                </span>
+
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                @foreach($colors as $color)
+
+                                    <button
+                                        type="button"
+                                        class="variant-option color-option"
+                                        data-color="{{ $color }}"
+                                    >
+                                        {{ $color }}
+                                    </button>
+
+                                @endforeach
+
+                            </div>
+
+                            <div
+                                id="colorError"
+                                class="text-danger small mt-2 d-none"
+                            >
+                                Please select a color.
+                            </div>
+
+                        </div>
+
+                    @endif
+
+                @endif
+
+
+                {{-- Quantity --}}
+                <div class="mb-4">
+
+                    <label
+                        class="form-label fw-semibold"
+                        style="color: var(--insignia-white);"
+                    >
+                        Quantity
+                    </label>
+
+                    <div style="max-width: 140px;">
+
+                        <input
+                            type="number"
+                            id="quantity"
+                            value="1"
+                            min="1"
+                            class="form-control"
+                            style="
+                                background-color: var(--insignia-bg-card);
+                                color: var(--insignia-white);
+                                border-color: var(--insignia-border);
+                            "
+                        >
+
+                    </div>
+
+                </div>
+
+
+                {{-- Customize --}}
+                <div class="d-grid mb-3">
+
+                    <a
+                        href="javascript:void(0)"
+                        id="customizeButton"
+                        class="btn-insignia"
+                    >
+                        Customize This
+                        <span>→</span>
+                    </a>
+
+                </div>
+
+
+                {{-- Add to Cart --}}
+                <div class="d-grid">
+
+                    <button
+                        type="button"
+                        class="btn-insignia-outline"
+                        id="addToCart"
+                    >
+                        Add to Cart
+                    </button>
+
+                </div>
+
+
+                {{-- Product Trust --}}
+                <div class="mt-5">
+
+                    <div
+                        class="d-flex gap-3 py-3 border-bottom"
+                        style="border-color: var(--insignia-border) !important;"
+                    >
+
+                        <i
+                            class="bi bi-shield-check"
+                            style="color: var(--insignia-gold);"
+                        ></i>
+
+                        <div>
+
+                            <div
+                                class="fw-semibold"
+                                style="color: var(--insignia-white);"
+                            >
+                                Quality Checked
+                            </div>
+
+                            <div
+                                class="small"
+                                style="color: var(--insignia-muted);"
+                            >
+                                Every order is verified before production.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="d-flex gap-3 py-3"
+                    >
+
+                        <i
+                            class="bi bi-arrow-repeat"
+                            style="color: var(--insignia-gold);"
+                        ></i>
+
+                        <div>
+
+                            <div
+                                class="fw-semibold"
+                                style="color: var(--insignia-white);"
+                            >
+                                7-day Replacement
+                            </div>
+
+                            <div
+                                class="small"
+                                style="color: var(--insignia-muted);"
+                            >
+                                Replacement available for eligible issues.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+{{-- =========================================================
+    Reviews
+========================================================= --}}
+
+@if($product->reviews->count())
+
+<section class="insignia-section insignia-section-soft">
+
+    <div class="container">
+
+        <div class="mb-5">
+
+            <span
+                class="small text-uppercase"
+                style="
+                    color: var(--insignia-gold);
+                    letter-spacing: 3px;
+                "
+            >
+                Customer Reviews
+            </span>
+
+            <h2
+                class="insignia-serif mt-2"
+                style="color: var(--insignia-white);"
+            >
+                What customers say
+            </h2>
+
+        </div>
+
+        <div class="row g-4">
+
+            @foreach($product->reviews as $review)
+
+                <div class="col-md-6">
+
+                    <div class="insignia-card p-4 h-100">
+
+                        <div
+                            class="mb-3"
+                            style="color: var(--insignia-gold);"
+                        >
+
+                            @for($i = 1; $i <= 5; $i++)
+
+                                @if($i <= $review->rating)
+                                    ★
+                                @else
+                                    ☆
+                                @endif
+
+                            @endfor
+
+                        </div>
+
+                        <p
+                            style="color: var(--insignia-muted);"
+                        >
+                            {{ $review->comment }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            @endforeach
+
+        </div>
+
+    </div>
+
+</section>
+
+@endif
+
+@php
+    $variantData = $product->variants->map(function ($variant) {
+        return [
+            'id' => $variant->id,
+            'size' => $variant->size,
+            'color' => $variant->color,
+            'stock_quantity' => $variant->stock_quantity,
+            'price_override' => $variant->price_override,
+        ];
+    })->values();
+@endphp
+<script>
+    const productVariants = @json($variantData);
+
+    let selectedSize = null;
+    let selectedColor = null;
+
+
+    // =========================
+    // SIZE
+    // =========================
+
+    document.querySelectorAll('.size-option').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            if (button.classList.contains('disabled')) {
+                return;
+            }
+
+            selectedSize = button.dataset.size;
+
+            document
+                .querySelectorAll('.size-option')
+                .forEach(function (item) {
+                    item.classList.remove('active');
+                });
+
+            button.classList.add('active');
+
+            const sizeLabel =
+                document.getElementById('selectedSizeLabel');
+
+            if (sizeLabel) {
+                sizeLabel.textContent = selectedSize;
+            }
+
+            const sizeError =
+                document.getElementById('sizeError');
+
+            if (sizeError) {
+                sizeError.classList.add('d-none');
+            }
+
+            updateVariantAvailability();
+        });
+
+    });
+
+
+    // =========================
+    // COLOR
+    // =========================
+
+    document.querySelectorAll('.color-option').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            if (button.classList.contains('disabled')) {
+                return;
+            }
+
+            selectedColor = button.dataset.color;
+
+            document
+                .querySelectorAll('.color-option')
+                .forEach(function (item) {
+                    item.classList.remove('active');
+                });
+
+            button.classList.add('active');
+
+            const colorLabel =
+                document.getElementById('selectedColorLabel');
+
+            if (colorLabel) {
+                colorLabel.textContent = selectedColor;
+            }
+
+            const colorError =
+                document.getElementById('colorError');
+
+            if (colorError) {
+                colorError.classList.add('d-none');
+            }
+
+            updateVariantAvailability();
+        });
+
+    });
+
+
+    // =========================
+    // GET SELECTED VARIANT
+    // =========================
+
+    function getSelectedVariant() {
+
+        return productVariants.find(function (variant) {
+
+            return (
+                variant.size === selectedSize &&
+                variant.color === selectedColor
+            );
+
+        }) || null;
+
+    }
+
+
+    // =========================
+    // VARIANT AVAILABILITY
+    // =========================
+
+    function updateVariantAvailability() {
+
+        // Colors
+
+        document
+            .querySelectorAll('.color-option')
+            .forEach(function (button) {
+
+                const color = button.dataset.color;
+
+                if (!selectedSize) {
+
+                    button.classList.remove('disabled');
+
+                    return;
+                }
+
+                const exists = productVariants.some(
+                    function (variant) {
+
+                        return (
+                            variant.size === selectedSize &&
+                            variant.color === color &&
+                            variant.stock_quantity > 0
+                        );
+
+                    }
+                );
+
+                button.classList.toggle(
+                    'disabled',
+                    !exists
+                );
+
+            });
+
+
+        // Sizes
+
+        document
+            .querySelectorAll('.size-option')
+            .forEach(function (button) {
+
+                const size = button.dataset.size;
+
+                if (!selectedColor) {
+
+                    button.classList.remove('disabled');
+
+                    return;
+                }
+
+                const exists = productVariants.some(
+                    function (variant) {
+
+                        return (
+                            variant.color === selectedColor &&
+                            variant.size === size &&
+                            variant.stock_quantity > 0
+                        );
+
+                    }
+                );
+
+                button.classList.toggle(
+                    'disabled',
+                    !exists
+                );
+
+            });
+
+    }
+
+
+    // =========================
+    // CUSTOMIZE
+    // =========================
+
+    const customizeButton =
+        document.getElementById('customizeButton');
+
+
+    if (customizeButton) {
+
+        customizeButton.addEventListener(
+            'click',
+            function (e) {
+
+                e.preventDefault();
+
+
+                let valid = true;
+
+
+                // Size
+
+                if (!selectedSize) {
+
+                    const sizeError =
+                        document.getElementById('sizeError');
+
+                    if (sizeError) {
+                        sizeError.classList.remove('d-none');
+                    }
+
+                    valid = false;
+
+                }
+
+
+                // Color
+
+                if (!selectedColor) {
+
+                    const colorError =
+                        document.getElementById('colorError');
+
+                    if (colorError) {
+                        colorError.classList.remove('d-none');
+                    }
+
+                    valid = false;
+
+                }
+
+
+                if (!valid) {
+                    return;
+                }
+
+
+                const variant =
+                    getSelectedVariant();
+
+
+                if (!variant) {
+
+                    alert(
+                        'This size and color combination is not available.'
+                    );
+
+                    return;
+                }
+
+
+                if (variant.stock_quantity <= 0) {
+
+                    alert(
+                        'This variant is currently out of stock.'
+                    );
+
+                    return;
+                }
+
+
+                const url =
+                    "{{ route('design.create', $product->id) }}" +
+                    "?variant=" +
+                    encodeURIComponent(variant.id);
+
+
+                window.location.href = url;
+
+            }
+        );
+
+    }
+</script>
+@endsection
