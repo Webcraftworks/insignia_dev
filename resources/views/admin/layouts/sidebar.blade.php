@@ -169,33 +169,33 @@
         </div>
 
 
-        {{-- Users --}}
-        {{-- Route abhi nahi diya hai --}}
+        {{-- Customers --}}
         <a
-            href="#"
-            class="admin-nav-link"
+            href="{{ route('admin.customers.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"
         >
 
             <i class="bi bi-people"></i>
 
             <span>
-                Users
+                Customers
             </span>
 
         </a>
 
 
-        {{-- Reviews --}}
-        {{-- Route abhi nahi diya hai --}}
+        {{-- Reviews / Testimonials --}}
         <a
-            href="#"
-            class="admin-nav-link"
+            href="{{ route('admin.reviews.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}"
         >
 
             <i class="bi bi-star"></i>
 
             <span>
-                Reviews
+                Testimonials
             </span>
 
         </a>
@@ -212,10 +212,10 @@
 
 
         {{-- Blog Posts --}}
-        {{-- Route abhi nahi diya hai --}}
         <a
-            href="#"
-            class="admin-nav-link"
+            href="{{ route('admin.blog-posts.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.blog-posts.*') ? 'active' : '' }}"
         >
 
             <i class="bi bi-file-earmark-text"></i>
@@ -226,18 +226,48 @@
 
         </a>
 
+        {{-- Recent Projects --}}
+        <a
+            href="{{ route('admin.recent-projects.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.recent-projects.*') ? 'active' : '' }}"
+        >
+
+            <i class="bi bi-images"></i>
+
+            <span>
+                Recent Projects
+            </span>
+
+        </a>
+
 
         {{-- Redirects --}}
-        {{-- Route abhi nahi diya hai --}}
         <a
-            href="#"
-            class="admin-nav-link"
+            href="{{ route('admin.redirects.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.redirects.*') ? 'active' : '' }}"
         >
 
             <i class="bi bi-arrow-left-right"></i>
 
             <span>
                 Redirects
+            </span>
+
+        </a>
+
+        {{-- Announcements --}}
+        <a
+            href="{{ route('admin.announcements.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}"
+        >
+
+            <i class="bi bi-megaphone"></i>
+
+            <span>
+                Announcements
             </span>
 
         </a>

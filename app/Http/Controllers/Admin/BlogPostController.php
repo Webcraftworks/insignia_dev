@@ -3,63 +3,66 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\Admin\BlogPostRequest;
+use App\Models\BlogPost;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class BlogPostController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        $blogPosts = BlogPost::latest('published_at')
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.blog-posts.index', compact('blogPosts'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        return view('admin.blog-posts.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(BlogPostRequest $request): RedirectResponse
     {
-        //
+        $validated = $request->validated();
+
+        $validated['slug'] = $validated['slug'] ?? Str::slug($validated['title']);
+
+        BlogPost::create($validated);
+
+        return redirect()
+            ->route('admin.blog-posts.index')
+            ->with('success', 'Blog post created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(BlogPost $blogPost): View
     {
-        //
+        return view('admin.blog-posts.show', compact('blogPost'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(BlogPost $blogPost): View
     {
-        //
+        return view('admin.blog-posts.edit', compact('blogPost'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(BlogPostRequest $request, BlogPost $blogPost): RedirectResponse
     {
-        //
+        $blogPost->update($request->validated());
+
+        return redirect()
+            ->route('admin.blog-posts.index')
+            ->with('success', 'Blog post updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(BlogPost $blogPost): RedirectResponse
     {
-        //
+        $blogPost->delete();
+
+        return redirect()
+            ->route('admin.blog-posts.index')
+            ->with('success', 'Blog post deleted successfully.');
     }
 }

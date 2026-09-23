@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Redirect;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
@@ -13,9 +15,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ProductController as WebsiteProductController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\DesignController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\RecentProjectPublicController;
 
 // Website Customer Authentication
 use App\Http\Controllers\Auth\CustomerAuthController;
@@ -27,6 +31,12 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\BlogPostController;
+use App\Http\Controllers\Admin\RecentProjectController;
+use App\Http\Controllers\Admin\RedirectController;
+use App\Http\Controllers\Admin\AnnouncementController;
 
 
 /*
@@ -94,6 +104,16 @@ Route::view(
     'journal'
 )->name('journal');
 
+Route::get(
+    '/recent-projects',
+    [RecentProjectPublicController::class, 'index']
+)->name('recent-projects.index');
+
+Route::get(
+    '/recent-projects/{slug}',
+    [RecentProjectPublicController::class, 'show']
+)->name('recent-projects.show');
+
 
 // Shop
 Route::get(
@@ -114,6 +134,14 @@ Route::get(
     '/product/{slug}',
     [WebsiteProductController::class, 'show']
 )->name('product.show');
+
+
+Route::middleware('auth:web')->group(function () {
+    Route::post(
+        '/products/{product}/reviews',
+        [ProductReviewController::class, 'store']
+    )->name('products.reviews.store');
+});
 
 
 // Product Customizer
@@ -456,4 +484,148 @@ Route::middleware('auth:admin')
             CategoryController::class
         );
 
+
+        Route::resource(
+            'blog-posts',
+            BlogPostController::class
+        );
+
+        Route::resource(
+            'recent-projects',
+            RecentProjectController::class
+        );
+
+        Route::delete(
+            'recent-projects/{recentProject}/media/{media}',
+            [RecentProjectController::class, 'destroyMedia']
+        )->name('recent-projects.media.destroy');
+
+        Route::resource(
+            'redirects',
+            RedirectController::class
+        );
+
+        Route::resource(
+            'announcements',
+            AnnouncementController::class
+        );
+
+        Route::get(
+            'customers',
+            [CustomerController::class, 'index']
+        )->name('customers.index');
+
+        Route::get(
+            'customers/create',
+            [CustomerController::class, 'create']
+        )->name('customers.create');
+
+        Route::post(
+            'customers',
+            [CustomerController::class, 'store']
+        )->name('customers.store');
+
+        Route::get(
+            'customers/{customer}/edit',
+            [CustomerController::class, 'edit']
+        )->name('customers.edit');
+
+        Route::put(
+            'customers/{customer}',
+            [CustomerController::class, 'update']
+        )->name('customers.update');
+
+        Route::delete(
+            'customers/{customer}',
+            [CustomerController::class, 'destroy']
+        )->name('customers.destroy');
+
+
+        Route::get(
+            'reviews',
+            [ReviewController::class, 'index']
+        )->name('reviews.index');
+
+        Route::get(
+            'reviews/create',
+            [ReviewController::class, 'create']
+        )->name('reviews.create');
+
+        Route::post(
+            'reviews',
+            [ReviewController::class, 'store']
+        )->name('reviews.store');
+
+        Route::post(
+            'reviews/{review}/approve',
+            [ReviewController::class, 'approve']
+        )->name('reviews.approve');
+
+        Route::post(
+            'reviews/{review}/reject',
+            [ReviewController::class, 'reject']
+        )->name('reviews.reject');
+
+        Route::delete(
+            'reviews/{review}',
+            [ReviewController::class, 'destroy']
+        )->name('reviews.destroy');
+
     });
+
+Route::fallback(function (Request $request) {
+    $normalizePath = function (string $value): string {
+        $value = trim($value);
+
+        if ($value === '') {
+            return '/';
+        }
+
+        $parsed = parse_url($value);
+        $path = $parsed['path'] ?? $value;
+        $path = preg_replace('#/+#', '/', $path);
+        $path = '/'.trim((string) $path, '/');
+
+        return $path === '' ? '/' : $path;
+    };
+
+    $requestCandidates = array_values(array_unique([
+        $normalizePath($request->path()),
+        $normalizePath($request->url()),
+        $normalizePath($request->getSchemeAndHttpHost().'/'.$request->path()),
+        $normalizePath('/'.$request->path()),
+    ]));
+
+    $redirect = Redirect::all()->first(function ($redirect) use ($requestCandidates, $normalizePath) {
+        $storedCandidates = array_values(array_unique([
+            $normalizePath($redirect->old_url),
+            strtolower($normalizePath($redirect->old_url)),
+        ]));
+
+        foreach ($requestCandidates as $requestCandidate) {
+            foreach ($storedCandidates as $storedCandidate) {
+                if (strtolower((string) $requestCandidate) === strtolower((string) $storedCandidate)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    });
+
+    if (! $redirect) {
+        abort(404);
+    }
+
+    $target = trim((string) $redirect->new_url);
+
+    if ($target === '') {
+        abort(500, 'Redirect target cannot be empty.');
+    }
+
+    if (! preg_match('/^(https?:)?\/\//i', $target) && ! str_starts_with($target, '/')) {
+        $target = '/'.$target;
+    }
+
+    return redirect()->to($target, (int) $redirect->redirect_type ?: 302);
+});

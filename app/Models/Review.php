@@ -10,6 +10,8 @@ class Review extends Model
     protected $fillable = [
         'product_id',
         'user_id',
+        'type',
+        'company_name',
         'rating',
         'comment',
         'image_path',

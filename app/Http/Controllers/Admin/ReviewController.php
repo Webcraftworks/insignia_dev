@@ -3,63 +3,90 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        $reviews = Review::query()
+            ->with(['user', 'product'])
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.reviews.index', compact('reviews'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        $products = Product::orderBy('name')->get();
+        $customers = User::where('role', 'customer')->orderBy('name')->get();
+
+        return view('admin.reviews.create', compact('products', 'customers'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            'type' => ['required', 'in:product_review,testimonial'],
+            'product_id' => ['nullable', 'exists:products,id'],
+            'user_id' => ['required', 'exists:users,id'],
+            'company_name' => ['nullable', 'string', 'max:255'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['required', 'string', 'min:10', 'max:2000'],
+            'status' => ['required', 'in:approved,pending,rejected'],
+        ]);
+
+        if ($validated['type'] === 'testimonial') {
+            $request->validate([
+                'company_name' => ['required', 'string', 'max:255'],
+            ]);
+        } else {
+            $request->validate([
+                'product_id' => ['required', 'exists:products,id'],
+            ]);
+        }
+
+        Review::create($validated);
+
+        return redirect()
+            ->route('admin.reviews.index')
+            ->with('success', 'Review added successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function approve(Review $review): RedirectResponse
     {
-        //
+        $review->update([
+            'status' => 'approved',
+        ]);
+
+        return redirect()
+            ->route('admin.reviews.index')
+            ->with('success', 'Review approved successfully.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function reject(Review $review): RedirectResponse
     {
-        //
+        $review->update([
+            'status' => 'rejected',
+        ]);
+
+        return redirect()
+            ->route('admin.reviews.index')
+            ->with('success', 'Review rejected successfully.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Review $review): RedirectResponse
     {
-        //
-    }
+        $review->delete();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()
+            ->route('admin.reviews.index')
+            ->with('success', 'Review deleted successfully.');
     }
 }

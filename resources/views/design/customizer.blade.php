@@ -183,6 +183,26 @@
                     {{-- Controls --}}
                     <div class="d-grid gap-2">
 
+                        <div class="d-flex gap-2">
+                            <button
+                                type="button"
+                                id="sizeDownLogo"
+                                class="btn btn-outline-light flex-fill insignia-customizer-btn"
+                            >
+                                <i class="bi bi-zoom-out me-1"></i>
+                                Smaller
+                            </button>
+
+                            <button
+                                type="button"
+                                id="sizeUpLogo"
+                                class="btn btn-outline-light flex-fill insignia-customizer-btn"
+                            >
+                                <i class="bi bi-zoom-in me-1"></i>
+                                Larger
+                            </button>
+                        </div>
+
                         <button
                             type="button"
                             id="deleteObject"
@@ -273,12 +293,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const canvas = new fabric.Canvas(canvasElement, {
         preserveObjectStacking: true,
         selection: true,
-        backgroundColor: '#f7f3ee'
+        backgroundColor: '#f7f3ee',
+        centeredScaling: true,
+        uniformScaling: false,
+        allowTouchScrolling: true
     });
 
     canvas.renderAll();
 
     const logoUpload = document.getElementById('logoUpload');
+    const sizeDownLogo = document.getElementById('sizeDownLogo');
+    const sizeUpLogo = document.getElementById('sizeUpLogo');
     const deleteObject = document.getElementById('deleteObject');
     const clearCanvas = document.getElementById('clearCanvas');
     const saveDesign = document.getElementById('saveDesign');
@@ -381,7 +406,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const scaleY = maxHeight / image.height;
 
                     image.scale(
-                        Math.min(scaleX, scaleY, 1)
+                        Math.min(scaleX, scaleY)
                     );
 
                     canvas.add(image);
@@ -396,6 +421,41 @@ document.addEventListener('DOMContentLoaded', function () {
 
         reader.readAsDataURL(file);
 
+    });
+
+    function resizeSelectedObject(delta) {
+        const activeObject = canvas.getActiveObject();
+
+        if (!activeObject) {
+            return;
+        }
+
+        const nextScale = Math.max(0.12, Math.min(4, (activeObject.scaleX || 1) + delta));
+
+        activeObject.scale(nextScale);
+        activeObject.setCoords();
+        canvas.renderAll();
+    }
+
+    sizeDownLogo.addEventListener('click', function () {
+        resizeSelectedObject(-0.08);
+    });
+
+    sizeUpLogo.addEventListener('click', function () {
+        resizeSelectedObject(0.08);
+    });
+
+    canvas.on('mouse:wheel', function (opt) {
+        const activeObject = canvas.getActiveObject();
+
+        if (!activeObject) {
+            return;
+        }
+
+        opt.e.preventDefault();
+
+        const delta = opt.e.deltaY > 0 ? -0.08 : 0.08;
+        resizeSelectedObject(delta);
     });
 
     /*

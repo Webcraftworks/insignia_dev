@@ -586,69 +586,99 @@
     Reviews
 ========================================================= --}}
 
-@if($product->reviews->count())
-
 <section class="insignia-section insignia-section-soft">
 
     <div class="container">
 
-        <div class="mb-5">
+        <div class="row g-5 align-items-start">
 
-            <span
-                class="small text-uppercase"
-                style="
-                    color: var(--insignia-gold);
-                    letter-spacing: 3px;
-                "
-            >
-                Customer Reviews
-            </span>
-
-            <h2
-                class="insignia-serif mt-2"
-                style="color: var(--insignia-white);"
-            >
-                What customers say
-            </h2>
-
-        </div>
-
-        <div class="row g-4">
-
-            @foreach($product->reviews as $review)
-
-                <div class="col-md-6">
-
-                    <div class="insignia-card p-4 h-100">
-
-                        <div
-                            class="mb-3"
-                            style="color: var(--insignia-gold);"
-                        >
-
-                            @for($i = 1; $i <= 5; $i++)
-
-                                @if($i <= $review->rating)
-                                    ★
-                                @else
-                                    ☆
-                                @endif
-
-                            @endfor
-
-                        </div>
-
-                        <p
-                            style="color: var(--insignia-muted);"
-                        >
-                            {{ $review->comment }}
-                        </p>
-
-                    </div>
-
+            <div class="col-lg-6">
+                <div class="mb-4">
+                    <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">
+                        Leave a Review
+                    </span>
+                    <h2 class="insignia-serif mt-2 mb-3" style="color: var(--insignia-white);">
+                        Share your experience
+                    </h2>
                 </div>
 
-            @endforeach
+                @auth('web')
+                    <form method="POST" action="{{ route('products.reviews.store', $product) }}" class="insignia-card p-4">
+                        @csrf
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" style="color: var(--insignia-white);">Your rating</label>
+                            <div class="d-flex gap-2 flex-wrap" style="color: var(--insignia-gold); font-size: 1.8rem;">
+                                @for($i = 5; $i >= 1; $i--)
+                                    <label class="d-inline-flex align-items-center gap-2" style="cursor:pointer;">
+                                        <input type="radio" name="rating" value="{{ $i }}" class="form-check-input me-1" required>
+                                        <span>{{ $i }}</span>
+                                    </label>
+                                @endfor
+                            </div>
+                            @error('rating')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reviewComment" class="form-label fw-semibold" style="color: var(--insignia-white);">Review</label>
+                            <textarea id="reviewComment" name="comment" rows="5" class="form-control" placeholder="Tell us about your purchase and quality experience..." required>{{ old('comment') }}</textarea>
+                            @error('comment')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <button type="submit" class="btn-insignia">
+                            Submit Review
+                            <span>→</span>
+                        </button>
+                    </form>
+                @else
+                    <div class="insignia-card p-4" style="color: var(--insignia-muted);">
+                        Please <a href="{{ route('login') }}" style="color: var(--insignia-gold);">log in</a> to share your review.
+                    </div>
+                @endauth
+            </div>
+
+            <div class="col-lg-6">
+                @if($product->reviews->count())
+                    <div class="mb-4">
+                        <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">
+                            Customer Reviews
+                        </span>
+                        <h2 class="insignia-serif mt-2" style="color: var(--insignia-white);">
+                            What customers say
+                        </h2>
+                    </div>
+
+                    <div class="row g-4">
+                        @foreach($product->reviews as $review)
+                            <div class="col-12">
+                                <div class="insignia-card p-4 h-100">
+                                    <div class="mb-3" style="color: var(--insignia-gold);">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            @if($i <= $review->rating)
+                                                ★
+                                            @else
+                                                ☆
+                                            @endif
+                                        @endfor
+                                    </div>
+
+                                    <p style="color: var(--insignia-muted);">
+                                        {{ $review->comment }}
+                                    </p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="insignia-card p-4" style="color: var(--insignia-muted);">
+                        No approved reviews yet. Be the first to share your feedback.
+                    </div>
+                @endif
+            </div>
 
         </div>
 
@@ -656,6 +686,47 @@
 
 </section>
 
+@if($recentProjects->isNotEmpty())
+<section class="insignia-section insignia-section-soft">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">Recent Projects</span>
+            <h2 class="insignia-serif mt-3 mb-0" style="color: var(--insignia-white);">Recent work from our merchandise studio.</h2>
+        </div>
+
+        <div class="row g-4">
+            @foreach($recentProjects as $project)
+                @php
+                    $projectMediaCollection = \Illuminate\Support\Facades\Schema::hasTable('recent_project_media') ? $project->media : collect();
+                    $projectMedia = $projectMediaCollection->first();
+                    $projectImage = $projectMedia && $projectMedia->file_type === 'image'
+                        ? asset('storage/' . $projectMedia->file_path)
+                        : ($project->featured_image ? asset('storage/' . $project->featured_image) : null);
+                @endphp
+
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('recent-projects.show', $project->slug) }}" class="text-decoration-none">
+                        <div class="insignia-card h-100 overflow-hidden">
+                            <div style="height: 200px; background: rgba(255,255,255,0.02);">
+                                @if($projectImage)
+                                    <img src="{{ $projectImage }}" alt="{{ $project->title }}" style="width:100%; height:100%; object-fit:cover;">
+                                @else
+                                    <div class="d-flex align-items-center justify-content-center h-100" style="color: var(--insignia-muted);">
+                                        <i class="bi bi-image fs-1"></i>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="p-3">
+                                <div class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 1px;">{{ $project->category ?? 'Project' }}</div>
+                                <h5 class="insignia-serif mt-2 mb-0" style="color: var(--insignia-white);">{{ $project->title }}</h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endif
 
 @php

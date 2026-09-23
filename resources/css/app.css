@@ -752,6 +752,27 @@ section {
     transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
+.project-gallery-item,
+.project-story-card {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.project-gallery-item {
+    width: min(100%, 860px);
+    max-width: 100%;
+    height: 430px;
+    overflow: hidden;
+}
+
+.project-gallery-media {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    background: #0d1117;
+}
+
 .insignia-scroll-reveal.is-visible {
     opacity: 1;
     transform: translateY(0);

@@ -35,45 +35,31 @@
 
 <body class="bg-white text-dark">
 
-    <div class="insignia-topbar" aria-label="Special offers">
-        <div class="insignia-marquee">
-            <div class="insignia-marquee-track">
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">New</span>
-                    <span class="insignia-offer-text">Free Delivery on orders above ₹1499</span>
-                </div>
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">Hot</span>
-                    <span class="insignia-offer-text">Free Shipping across India</span>
-                </div>
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">Deal</span>
-                    <span class="insignia-offer-text">First order coupon: INSIGNIA10</span>
-                </div>
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">VIP</span>
-                    <span class="insignia-offer-text">Bulk gifting for teams & events</span>
-                </div>
+    @php
+        $announcementItems = $announcements ?? collect();
+    @endphp
 
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">New</span>
-                    <span class="insignia-offer-text">Free Delivery on orders above ₹1499</span>
-                </div>
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">Hot</span>
-                    <span class="insignia-offer-text">Free Shipping across India</span>
-                </div>
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">Deal</span>
-                    <span class="insignia-offer-text">First order coupon: INSIGNIA10</span>
-                </div>
-                <div class="insignia-offer-item">
-                    <span class="insignia-offer-badge">VIP</span>
-                    <span class="insignia-offer-text">Bulk gifting for teams & events</span>
+    @if($announcementItems->isNotEmpty())
+        <div class="insignia-topbar" aria-label="Special offers">
+            <div class="insignia-marquee">
+                <div class="insignia-marquee-track">
+                    @foreach($announcementItems as $announcement)
+                        <div class="insignia-offer-item">
+                            <span class="insignia-offer-badge">{{ $announcement->badge ?: 'New' }}</span>
+                            <span class="insignia-offer-text">{{ $announcement->message }}</span>
+                        </div>
+                    @endforeach
+
+                    @foreach($announcementItems as $announcement)
+                        <div class="insignia-offer-item">
+                            <span class="insignia-offer-badge">{{ $announcement->badge ?: 'New' }}</span>
+                            <span class="insignia-offer-text">{{ $announcement->message }}</span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
-    </div>
+    @endif
 
     {{-- Header --}}
    <header class="insignia-navbar">
@@ -317,7 +303,7 @@
                     <ul class="list-unstyled mb-0 insignia-footer-list">
                         <li><a href="{{ route('shop.index') }}">All Products</a></li>
                         <li><a href="{{ url('/cart') }}">Cart</a></li>
-                        <li><a href="{{ route('shop.index') }}">Best Sellers</a></li>
+                        <li><a href="{{ route('recent-projects.index') }}">Recent Projects</a></li>
                     </ul>
                 </div>
 
@@ -326,7 +312,7 @@
                     <ul class="list-unstyled mb-0 insignia-footer-list">
                         <li><a href="{{ url('/about') }}">About Us</a></li>
                         <li><a href="{{ url('/for-business') }}">For Business</a></li>
-                        <li><a href="{{ route('journal') }}">Journal</a></li>
+                        <li><a href="{{ route('recent-projects.index') }}">Recent Projects</a></li>
                         <li><a href="{{ url('/contact') }}">Contact</a></li>
                     </ul>
                 </div>
@@ -360,7 +346,26 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const revealItems = document.querySelectorAll('.insignia-card, .insignia-testimonials-slider, .insignia-stat-box, .insignia-footer-brand, .insignia-footer-list li');
+            const revealItems = document.querySelectorAll([
+                '.insignia-card',
+                '.insignia-testimonials-slider',
+                '.insignia-stat-box',
+                '.insignia-footer-brand',
+                '.insignia-footer-list li',
+                '.project-gallery-item',
+                '.project-story-card'
+            ]);
+
+            revealItems.forEach(function (item) {
+                item.classList.add('insignia-scroll-reveal');
+            });
+
+            if (!('IntersectionObserver' in window)) {
+                revealItems.forEach(function (item) {
+                    item.classList.add('is-visible');
+                });
+                return;
+            }
 
             const revealObserver = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
@@ -375,7 +380,6 @@
             });
 
             revealItems.forEach(function (item) {
-                item.classList.add('insignia-scroll-reveal');
                 revealObserver.observe(item);
             });
         });

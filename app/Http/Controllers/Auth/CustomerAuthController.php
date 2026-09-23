@@ -46,11 +46,10 @@ class CustomerAuthController extends Controller
 
 
         $request->session()->regenerate();
+        $request->session()->put('url.intended', route('home'));
 
 
-        return redirect()->intended(
-            route('home')
-        );
+        return redirect()->intended(route('home'));
     }
 
 
@@ -103,7 +102,7 @@ class CustomerAuthController extends Controller
 
 
         Auth::guard('web')->login($user);
-        
+
         $savedDesigns = $request->session()->get(
             'saved_designs',
             []

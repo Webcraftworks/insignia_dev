@@ -57,12 +57,10 @@ class AuthController extends Controller
 
 
         $request->session()->regenerate();
+        $request->session()->put('url.intended', route('admin.dashboard'));
 
 
-        return redirect()
-            ->intended(
-                route('admin.dashboard')
-            );
+        return redirect()->intended(route('admin.dashboard'));
     }
 
 

@@ -8,30 +8,36 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
 
 @section('content')
 
+@php
+    $testimonialSlides = $testimonials instanceof \Illuminate\Support\Collection && $testimonials->count()
+        ? array_merge($testimonials->all(), $testimonials->all())
+        : [];
+@endphp
+
 <style>
     .insignia-testimonials-slider {
         position: relative;
         overflow: hidden;
-        border-radius: 24px;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(201, 161, 90, 0.15);
-        padding: 0.85rem;
+        border-radius: 28px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        border: 1px solid rgba(201, 161, 90, 0.18);
+        padding: 1rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 18px 40px rgba(0,0,0,0.18);
         transition: border-color 0.25s ease, box-shadow 0.25s ease;
-        animation: insignia-slider-float 7s ease-in-out infinite alternate;
     }
 
     .insignia-testimonials-slider:hover {
-        border-color: rgba(201, 161, 90, 0.3);
-        box-shadow: 0 0 0 1px rgba(201, 161, 90, 0.12), 0 0 28px rgba(201, 161, 90, 0.08);
+        border-color: rgba(201, 161, 90, 0.32);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 24px 48px rgba(201, 161, 90, 0.08);
     }
 
     .insignia-testimonial-track {
         display: flex;
         align-items: stretch;
-        gap: 1rem;
+        gap: 1.25rem;
         width: max-content;
         min-width: max-content;
-        animation: insignia-marquee-slider 30s linear infinite;
+        animation: insignia-marquee-slider 34s linear infinite;
     }
 
     .insignia-testimonials-slider:hover .insignia-testimonial-track {
@@ -41,44 +47,51 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
     .insignia-testimonial-item {
         display: flex;
         align-items: stretch;
-        width: 220px;
-        min-width: 220px;
-        animation: insignia-card-drift 6s ease-in-out infinite alternate;
+        width: 320px;
+        min-width: 320px;
     }
 
     .insignia-testimonial-card {
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(201, 161, 90, 0.12);
-        border-radius: 16px;
+        background: radial-gradient(circle at top, rgba(201,161,90,0.18), rgba(255,255,255,0.02) 30%, rgba(12,15,19,0.9) 100%);
+        border: 1px solid rgba(201, 161, 90, 0.2);
+        border-radius: 22px;
         width: 100%;
-        min-height: 180px;
-        padding: 1rem;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        min-height: 260px;
+        padding: 1.4rem 1.3rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
         transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
     .insignia-testimonial-card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(201, 161, 90, 0.32);
-        box-shadow: 0 0 20px rgba(201, 161, 90, 0.08);
+        transform: translateY(-6px);
+        border-color: rgba(201, 161, 90, 0.42);
+        box-shadow: 0 18px 34px rgba(201, 161, 90, 0.08);
     }
 
     .insignia-testimonial-quote {
         color: var(--insignia-muted);
-        font-size: 13.5px;
-        line-height: 1.7;
+        font-size: 14px;
+        line-height: 1.8;
         margin-bottom: 0;
+        min-height: 110px;
     }
 
     .insignia-testimonial-name {
         color: var(--insignia-white);
-        font-weight: 600;
-        margin-top: 1rem;
+        font-size: 1.08rem;
+        font-weight: 700;
+        margin-top: 1.2rem;
     }
 
     .insignia-testimonial-role {
         color: var(--insignia-muted);
-        font-size: 12.5px;
+        font-size: 13px;
+    }
+
+    .insignia-testimonial-stars {
+        font-size: 1.05rem;
+        letter-spacing: 0.12rem;
+        margin-bottom: 1rem;
     }
 
     @keyframes insignia-marquee-slider {
@@ -89,24 +102,7 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
             transform: translateX(-50%);
         }
     }
-
-    @keyframes insignia-card-drift {
-        0% {
-            transform: translateY(0px);
-        }
-        100% {
-            transform: translateY(-4px);
-        }
-    }
-
-    @keyframes insignia-slider-float {
-        0% {
-            transform: translateY(0px);
-        }
-        100% {
-            transform: translateY(-3px);
-        }
-    }
+</style
 </style>
 
 {{-- =========================================================
@@ -556,6 +552,108 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
 </section>
 
 {{-- =========================================================
+    IMPACT STATS
+========================================================= --}}
+
+<section class="insignia-section insignia-section-soft">
+
+    <div class="container">
+
+        <div class="row g-4 align-items-stretch">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="insignia-serif" style="font-size: 2.4rem; color: var(--insignia-gold);">1200+</div>
+                    <div class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-muted);">Orders Delivered</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="insignia-serif" style="font-size: 2.4rem; color: var(--insignia-gold);">48h</div>
+                    <div class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-muted);">Avg. Turnaround</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="insignia-serif" style="font-size: 2.4rem; color: var(--insignia-gold);">94%</div>
+                    <div class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-muted);">Repeat Clients</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="insignia-serif" style="font-size: 2.4rem; color: var(--insignia-gold);">24/7</div>
+                    <div class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-muted);">Support Access</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{{-- =========================================================
+    FEATURED WORK
+========================================================= --}}
+
+<section class="insignia-section insignia-section-dark">
+
+    <div class="container">
+
+        <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3 mb-5">
+            <div>
+                <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">Our Work</span>
+                <h2 class="insignia-serif mt-3 mb-0" style="color: var(--insignia-white);">Projects designed to leave a lasting impression.</h2>
+            </div>
+
+            <a href="{{ url('/shop') }}" class="btn-insignia-outline">View Collection</a>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 42px; color: var(--insignia-gold);">🏢</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Corporate Branding</h4>
+                    <p class="mb-3" style="color: var(--insignia-muted);">
+                        Premium stationery, gift boxes, and team kits for ambitious businesses preparing for launch.
+                    </p>
+                    <span class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-gold);">Brand Systems</span>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 42px; color: var(--insignia-gold);">🎉</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Event Merch</h4>
+                    <p class="mb-3" style="color: var(--insignia-muted);">
+                        Event-ready apparel, badges, and merchandise built for conferences, launches, and memorable experiences.
+                    </p>
+                    <span class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-gold);">Event Production</span>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 42px; color: var(--insignia-gold);">🎁</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Luxury Gifting</h4>
+                    <p class="mb-3" style="color: var(--insignia-muted);">
+                        Personalized gifting experiences for teams, clients, and leaders who expect premium finishing touches.
+                    </p>
+                    <span class="small text-uppercase" style="letter-spacing: 2px; color: var(--insignia-gold);">Client Experience</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{{-- =========================================================
     WHY CHOOSE US
 ========================================================= --}}
 
@@ -629,129 +727,99 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
             </h2>
         </div>
 
-        <div class="insignia-testimonials-slider">
-            <div class="insignia-testimonial-track">
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The quality was excellent and the mock preview made the process super easy.”
-                        </p>
-                        <div class="insignia-testimonial-name">Aarav Shah</div>
-                        <div class="insignia-testimonial-role">Marketing Lead</div>
-                    </div>
-                </div>
+        @if($testimonials->isNotEmpty())
+            <div class="insignia-testimonials-slider">
+                <div class="insignia-testimonial-track">
+                    @foreach($testimonialSlides as $testimonial)
+                        <div class="insignia-testimonial-item">
+                            <div class="insignia-testimonial-card">
+                                <div class="insignia-testimonial-stars" style="color: var(--insignia-gold);">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <span>{{ $i <= $testimonial->rating ? '★' : '☆' }}</span>
+                                    @endfor
+                                </div>
 
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The design and finish were exactly what we needed for our campaign gifts.”
-                        </p>
-                        <div class="insignia-testimonial-name">Riya Mehta</div>
-                        <div class="insignia-testimonial-role">Brand Manager</div>
-                    </div>
-                </div>
+                                <p class="insignia-testimonial-quote">
+                                    “{{ $testimonial->comment }}”
+                                </p>
 
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “Very professional experience from design to delivery. The ordering flow is simple.”
-                        </p>
-                        <div class="insignia-testimonial-name">Kabir Verma</div>
-                        <div class="insignia-testimonial-role">Startup Founder</div>
-                    </div>
-                </div>
+                                <div class="insignia-testimonial-name">
+                                    {{ $testimonial->company_name ?? ($testimonial->user?->name ?? 'Verified Customer') }}
+                                </div>
 
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The team understood our brand instantly. Our merch looked polished and professional.”
-                        </p>
-                        <div class="insignia-testimonial-name">Neha Kapoor</div>
-                        <div class="insignia-testimonial-role">Creative Director</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “We needed premium-looking office kits for our new team. The result exceeded expectations.”
-                        </p>
-                        <div class="insignia-testimonial-name">Ishaan Rao</div>
-                        <div class="insignia-testimonial-role">Operations Manager</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The print quality and personalization made this one of the smoothest purchases.”
-                        </p>
-                        <div class="insignia-testimonial-name">Simran Gill</div>
-                        <div class="insignia-testimonial-role">Partnerships Lead</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The quality was excellent and the mock preview made the process super easy.”
-                        </p>
-                        <div class="insignia-testimonial-name">Aarav Shah</div>
-                        <div class="insignia-testimonial-role">Marketing Lead</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The design and finish were exactly what we needed for our campaign gifts.”
-                        </p>
-                        <div class="insignia-testimonial-name">Riya Mehta</div>
-                        <div class="insignia-testimonial-role">Brand Manager</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “Very professional experience from design to delivery. The ordering flow is simple.”
-                        </p>
-                        <div class="insignia-testimonial-name">Kabir Verma</div>
-                        <div class="insignia-testimonial-role">Startup Founder</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The team understood our brand instantly. Our merch looked polished and professional.”
-                        </p>
-                        <div class="insignia-testimonial-name">Neha Kapoor</div>
-                        <div class="insignia-testimonial-role">Creative Director</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “We needed premium-looking office kits for our new team. The result exceeded expectations.”
-                        </p>
-                        <div class="insignia-testimonial-name">Ishaan Rao</div>
-                        <div class="insignia-testimonial-role">Operations Manager</div>
-                    </div>
-                </div>
-
-                <div class="insignia-testimonial-item">
-                    <div class="insignia-testimonial-card">
-                        <p class="insignia-testimonial-quote">
-                            “The print quality and personalization made this one of the smoothest purchases.”
-                        </p>
-                        <div class="insignia-testimonial-name">Simran Gill</div>
-                        <div class="insignia-testimonial-role">Partnerships Lead</div>
-                    </div>
+                                <div class="insignia-testimonial-role">
+                                    {{ $testimonial->product?->name ?? 'Bulk Order Client' }}
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
+        @else
+            <div class="text-center" style="color: var(--insignia-muted);">
+                Reviews will appear here once customers start submitting feedback.
+            </div>
+        @endif
+
+    </div>
+
+</section>
+
+{{-- =========================================================
+    RECENT PROJECTS
+========================================================= --}}
+
+<section class="insignia-section insignia-section-soft">
+
+    <div class="container">
+
+        <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3 mb-5">
+            <div>
+                <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">Recent Projects</span>
+                <h2 class="insignia-serif mt-3 mb-0" style="color: var(--insignia-white);">Brand stories and merchandise moments worth remembering.</h2>
+            </div>
+
+            <a href="{{ route('recent-projects.index') }}" class="btn-insignia-outline">View All Projects</a>
         </div>
+
+        @if($recentProjects->isNotEmpty())
+            <div class="row g-4">
+                @foreach($recentProjects->take(6) as $project)
+                    @php
+                        $projectMediaCollection = \Illuminate\Support\Facades\Schema::hasTable('recent_project_media') ? $project->media : collect();
+                        $featuredMedia = $projectMediaCollection->first();
+                        $featuredImage = $featuredMedia && $featuredMedia->file_type === 'image'
+                            ? asset('storage/' . $featuredMedia->file_path)
+                            : ($project->featured_image ? asset('storage/' . $project->featured_image) : null);
+                    @endphp
+
+                    <div class="col-md-6 col-lg-4">
+                        <a href="{{ route('recent-projects.show', $project->slug) }}" class="text-decoration-none">
+                            <div class="insignia-card h-100 overflow-hidden" style="border-color: rgba(201, 161, 90, 0.18);">
+                                <div style="height: 240px; background: rgba(255,255,255,0.02);">
+                                    @if($featuredImage)
+                                        <img src="{{ $featuredImage }}" alt="{{ $project->title }}" style="width:100%; height:100%; object-fit:cover;">
+                                    @else
+                                        <div class="d-flex align-items-center justify-content-center h-100" style="color: var(--insignia-muted);">
+                                            <i class="bi bi-image fs-1"></i>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="p-4">
+                                    <div class="small text-uppercase mb-2" style="color: var(--insignia-gold); letter-spacing: 2px;">{{ $project->category ?? 'Featured Project' }}</div>
+                                    <h4 class="insignia-serif mb-2" style="color: var(--insignia-white);">{{ $project->title }}</h4>
+                                    <p class="mb-0" style="color: var(--insignia-muted); line-height: 1.7;">{{ $project->short_description ?: Str::limit(strip_tags($project->description ?? ''), 120) }}</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="text-center" style="color: var(--insignia-muted);">
+                Recent project showcases will appear here once campaigns are published.
+            </div>
+        @endif
 
     </div>
 

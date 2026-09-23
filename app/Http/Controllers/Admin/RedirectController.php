@@ -3,63 +3,59 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\Admin\RedirectRequest;
+use App\Models\Redirect;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class RedirectController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        $redirects = Redirect::latest()->paginate(15);
+
+        return view('admin.redirects.index', compact('redirects'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        return view('admin.redirects.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(RedirectRequest $request): RedirectResponse
     {
-        //
+        Redirect::create($request->validated());
+
+        return redirect()
+            ->route('admin.redirects.index')
+            ->with('success', 'Redirect saved successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Redirect $redirect): View
     {
-        //
+        return view('admin.redirects.show', compact('redirect'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Redirect $redirect): View
     {
-        //
+        return view('admin.redirects.edit', compact('redirect'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(RedirectRequest $request, Redirect $redirect): RedirectResponse
     {
-        //
+        $redirect->update($request->validated());
+
+        return redirect()
+            ->route('admin.redirects.index')
+            ->with('success', 'Redirect updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Redirect $redirect): RedirectResponse
     {
-        //
+        $redirect->delete();
+
+        return redirect()
+            ->route('admin.redirects.index')
+            ->with('success', 'Redirect deleted successfully.');
     }
 }
