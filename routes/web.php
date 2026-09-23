@@ -46,6 +46,55 @@ Route::get(
 )->name('home');
 
 
+// About Us
+Route::view(
+    '/about',
+    'about'
+)->name('about');
+
+
+// For Business
+Route::view(
+    '/for-business',
+    'for-business'
+)->name('for-business');
+
+
+// Contact Us
+Route::view(
+    '/contact',
+    'contact'
+)->name('contact');
+
+
+// Privacy Policy
+Route::view(
+    '/privacy-policy',
+    'privacy-policy'
+)->name('privacy-policy');
+
+
+// Refund Policy
+Route::view(
+    '/refund-policy',
+    'refund-policy'
+)->name('refund-policy');
+
+
+// Terms and Conditions
+Route::view(
+    '/terms-and-conditions',
+    'terms-and-conditions'
+)->name('terms-and-conditions');
+
+
+// Journal / Blog
+Route::view(
+    '/journal',
+    'journal'
+)->name('journal');
+
+
 // Shop
 Route::get(
     '/shop',

@@ -115,34 +115,34 @@
 
                     @if($product->images->count())
 
-                        @foreach($product->images as $image)
+                        @php
+                            $mainImage = $product->images->first();
+                        @endphp
 
-                            <div class="col-12">
+                        <div class="col-12">
 
-                                <div
-                                    class="insignia-card d-flex align-items-center justify-content-center overflow-hidden"
+                            <div
+                                class="insignia-card d-flex align-items-center justify-content-center overflow-hidden"
+                                style="
+                                    min-height: 500px;
+                                    background: #151a22;
+                                "
+                            >
+
+                                <img
+                                    src="{{ asset('storage/' . $mainImage->image_path) }}"
+                                    alt="{{ $mainImage->alt_text ?: $product->name }}"
+                                    class="img-fluid"
                                     style="
-                                        min-height: 500px;
-                                        background: #151a22;
+                                        max-height: 600px;
+                                        width: 100%;
+                                        object-fit: contain;
                                     "
                                 >
 
-                                    <img
-                                        src="{{ asset('storage/' . $image->image_path) }}"
-                                        alt="{{ $image->alt_text ?: $product->name }}"
-                                        class="img-fluid"
-                                        style="
-                                            max-height: 600px;
-                                            width: 100%;
-                                            object-fit: contain;
-                                        "
-                                    >
-
-                                </div>
-
                             </div>
 
-                        @endforeach
+                        </div>
 
                     @else
 
@@ -230,6 +230,28 @@
                     </div>
 
                 @endif
+
+                @php
+                    $reviewCount = $product->reviews->count();
+                    $averageRating = $reviewCount ? round($product->reviews->avg('rating'), 1) : 0;
+                    $stars = round($averageRating);
+                @endphp
+
+                <div class="mb-4 d-flex align-items-center gap-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-2" style="color: var(--insignia-gold); font-size: 18px;">
+                        @for($i = 1; $i <= 5; $i++)
+                            <span>{{ $i <= $stars ? '★' : '☆' }}</span>
+                        @endfor
+                    </div>
+
+                    <div style="color: var(--insignia-white); font-weight: 600;">
+                        {{ $averageRating }} / 5
+                    </div>
+
+                    <div style="color: var(--insignia-muted);">
+                        {{ $reviewCount }} reviews
+                    </div>
+                </div>
 
 
                 <hr
@@ -409,20 +431,6 @@
                 </div>
 
 
-                {{-- Add to Cart --}}
-                <div class="d-grid">
-
-                    <button
-                        type="button"
-                        class="btn-insignia-outline"
-                        id="addToCart"
-                    >
-                        Add to Cart
-                    </button>
-
-                </div>
-
-
                 {{-- Product Trust --}}
                 <div class="mt-5">
 
@@ -496,6 +504,83 @@
 
 </section>
 
+{{-- =========================================================
+    Premium Product Details
+========================================================= --}}
+
+<section class="insignia-section insignia-section-soft">
+
+    <div class="container">
+
+        <div class="row g-4 align-items-stretch">
+
+            <div class="col-lg-4">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 34px; color: var(--insignia-gold);">🧵</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Premium Fabric</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        Soft-touch cotton blend designed for comfort, durability, and a polished everyday finish.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 34px; color: var(--insignia-gold);">🎨</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Print Precision</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        High-definition print quality keeps your logo and artwork clean, vibrant, and brand-ready.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 34px; color: var(--insignia-gold);">📦</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Ready to Ship</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        Built to look premium in-store, on the street, or at your next event and corporate campaign.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="insignia-card mt-4 p-4 p-lg-5" style="border-color: rgba(201, 161, 90, 0.35);">
+            <div class="row g-4 align-items-center">
+
+                <div class="col-lg-7">
+                    <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">
+                        Product Details
+                    </span>
+                    <h3 class="insignia-serif mt-3 mb-3" style="color: var(--insignia-white);">
+                        Designed for everyday wear and premium brand presence.
+                    </h3>
+                    <p class="mb-3" style="color: var(--insignia-muted);">
+                        {{ $product->name }} is crafted to offer a clean fit, confident silhouette, and premium finish that works beautifully for personal branding, team uniforms, gifting, and retail merchandise.
+                    </p>
+                    <ul class="list-unstyled mb-0" style="color: var(--insignia-muted); line-height: 2;">
+                        <li>✓ Premium-quality fabric with a soft feel</li>
+                        <li>✓ Clean fit that works across casual and branded looks</li>
+                        <li>✓ Suitable for gifting, campaigns, teams, and personal use</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="insignia-card p-4" style="background: rgba(255,255,255,0.02); border-color: var(--insignia-border);">
+                        <div class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 2px;">Included</div>
+                        <div class="mt-3" style="color: var(--insignia-white); font-weight: 600;">• Product selection</div>
+                        <div style="color: var(--insignia-white); font-weight: 600;">• Custom design placement</div>
+                        <div style="color: var(--insignia-white); font-weight: 600;">• Quality check before dispatch</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
 
 {{-- =========================================================
     Reviews

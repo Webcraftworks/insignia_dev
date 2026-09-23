@@ -35,6 +35,46 @@
 
 <body class="bg-white text-dark">
 
+    <div class="insignia-topbar" aria-label="Special offers">
+        <div class="insignia-marquee">
+            <div class="insignia-marquee-track">
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">New</span>
+                    <span class="insignia-offer-text">Free Delivery on orders above ₹1499</span>
+                </div>
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">Hot</span>
+                    <span class="insignia-offer-text">Free Shipping across India</span>
+                </div>
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">Deal</span>
+                    <span class="insignia-offer-text">First order coupon: INSIGNIA10</span>
+                </div>
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">VIP</span>
+                    <span class="insignia-offer-text">Bulk gifting for teams & events</span>
+                </div>
+
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">New</span>
+                    <span class="insignia-offer-text">Free Delivery on orders above ₹1499</span>
+                </div>
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">Hot</span>
+                    <span class="insignia-offer-text">Free Shipping across India</span>
+                </div>
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">Deal</span>
+                    <span class="insignia-offer-text">First order coupon: INSIGNIA10</span>
+                </div>
+                <div class="insignia-offer-item">
+                    <span class="insignia-offer-badge">VIP</span>
+                    <span class="insignia-offer-text">Bulk gifting for teams & events</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Header --}}
    <header class="insignia-navbar">
 
@@ -82,6 +122,24 @@
 
                     <li class="nav-item">
                         <a
+                            href="{{ url('/about') }}"
+                            class="nav-link insignia-nav-link"
+                        >
+                            About Us
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{{ route('shop.index') }}"
+                            class="nav-link insignia-nav-link"
+                        >
+                            Products
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
                             href="{{ url('/shop') }}"
                             class="nav-link insignia-nav-link"
                         >
@@ -100,7 +158,16 @@
 
                     <li class="nav-item">
                         <a
-                            href="{{ url('/blog') }}"
+                            href="{{ url('/contact') }}"
+                            class="nav-link insignia-nav-link"
+                        >
+                            Contact Us
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{{ route('journal') }}"
                             class="nav-link insignia-nav-link"
                         >
                             Journal
@@ -109,13 +176,20 @@
 
                 </ul>
 
-                <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3 insignia-nav-actions">
 
                      @if(auth('web')->check())
 
                         <a
+                            href="{{ route('orders.index') }}"
+                            class="nav-link insignia-nav-action"
+                        >
+                            Account
+                        </a>
+
+                        <a
                             href="{{ route('cart.index') }}"
-                            class="nav-link"
+                            class="nav-link insignia-nav-action"
                         >
                             Cart
                             @php
@@ -125,28 +199,24 @@
                             @endphp
 
                             @if($cartCount > 0)
-                                <span class="badge">
+                                <span class="badge insignia-cart-badge">
                                     {{ $cartCount }}
                                 </span>
                             @endif
                         </a>
 
-
                         <a
                             href="{{ route('orders.index') }}"
-                            class="nav-link"
+                            class="nav-link insignia-nav-action"
                         >
                             Orders
                         </a>
 
-
                         <span
-                            class="nav-link"
-                            style="color: var(--insignia-muted);"
+                            class="nav-link insignia-user-pill"
                         >
                             {{ auth('web')->user()->name }}
                         </span>
-
 
                         <form
                             method="POST"
@@ -157,7 +227,7 @@
 
                             <button
                                 type="submit"
-                                class="nav-link border-0 bg-transparent"
+                                class="nav-link border-0 bg-transparent insignia-nav-action"
                                 style="cursor: pointer;"
                             >
                                 Logout
@@ -169,14 +239,14 @@
 
                         <a
                             href="{{ route('login') }}"
-                            class="nav-link"
+                            class="insignia-auth-link"
                         >
                             Login
                         </a>
 
                         <a
                             href="{{ route('register') }}"
-                            class="nav-link"
+                            class="insignia-auth-link insignia-auth-link-primary"
                         >
                             Register
                         </a>
@@ -203,118 +273,106 @@
 
 
     {{-- Footer --}}
-   <footer class="insignia-footer mt-0">
+    <footer class="insignia-footer mt-0">
 
         <div class="container py-5">
 
-            <div class="row g-4">
+            <div class="row g-4 align-items-start">
 
                 <div class="col-lg-4">
-
-                    <h5 class="fw-bold">
-                        INSIGNIA
-                    </h5>
-
-                   <p style="color: var(--insignia-muted);">
-                        Create custom merchandise
-                        designed your way.
-                    </p>
-
+                    <div class="insignia-footer-brand">
+                        <a href="{{ route('home') }}" class="insignia-logo insignia-footer-logo">
+                            <span class="insignia-logo-mark">I</span>
+                            INSIGNIA
+                        </a>
+                        <p class="insignia-footer-copy">
+                            Create custom merchandise designed your way with premium quality, thoughtful branding, and faster production.
+                        </p>
+                        <div class="insignia-socials">
+                            <a href="https://instagram.com" target="_blank" rel="noopener" class="insignia-social-link" aria-label="Instagram">
+                                <i class="bi bi-instagram"></i>
+                            </a>
+                            <a href="https://facebook.com" target="_blank" rel="noopener" class="insignia-social-link" aria-label="Facebook">
+                                <i class="bi bi-facebook"></i>
+                            </a>
+                            <a href="https://linkedin.com" target="_blank" rel="noopener" class="insignia-social-link" aria-label="LinkedIn">
+                                <i class="bi bi-linkedin"></i>
+                            </a>
+                            <a href="https://youtube.com" target="_blank" rel="noopener" class="insignia-social-link" aria-label="YouTube">
+                                <i class="bi bi-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="col-lg-2">
-
-                    <h6 class="fw-semibold">
-                        Shop
-                    </h6>
-
-                    <ul class="list-unstyled mb-0">
-
-                        <li class="mb-2">
-                            <a
-                                href="{{ url('/shop') }}"
-                                class="text-secondary text-decoration-none"
-                            >
-                                All Products
-                            </a>
-                        </li>
-
-                        <li>
-                            <a
-                                href="{{ url('/cart') }}"
-                                class="text-secondary text-decoration-none"
-                            >
-                                Cart
-                            </a>
-                        </li>
-
+                    <h6 class="insignia-footer-title">Shop</h6>
+                    <ul class="list-unstyled mb-0 insignia-footer-list">
+                        <li><a href="{{ route('shop.index') }}">All Products</a></li>
+                        <li><a href="{{ url('/cart') }}">Cart</a></li>
+                        <li><a href="{{ route('shop.index') }}">Best Sellers</a></li>
                     </ul>
-
                 </div>
 
                 <div class="col-lg-2">
-
-                    <h6 class="fw-semibold">
-                        Company
-                    </h6>
-
-                    <ul class="list-unstyled mb-0">
-
-                        <li class="mb-2">
-                            <a
-                                href="{{ url('/for-business') }}"
-                                class="text-secondary text-decoration-none"
-                            >
-                                For Business
-                            </a>
-                        </li>
-
-                        <li>
-                            <a
-                                href="{{ url('/blog') }}"
-                                class="text-secondary text-decoration-none"
-                            >
-                                Blog
-                            </a>
-                        </li>
-
+                    <h6 class="insignia-footer-title">Company</h6>
+                    <ul class="list-unstyled mb-0 insignia-footer-list">
+                        <li><a href="{{ url('/about') }}">About Us</a></li>
+                        <li><a href="{{ url('/for-business') }}">For Business</a></li>
+                        <li><a href="{{ route('journal') }}">Journal</a></li>
+                        <li><a href="{{ url('/contact') }}">Contact</a></li>
                     </ul>
-
                 </div>
 
                 <div class="col-lg-4">
-
-                    <h6 class="fw-semibold">
-                        INSIGNIA
-                    </h6>
-
-                    <p class="text-secondary small mb-0">
-                        Custom merchandise and
-                        personalization platform.
-                    </p>
-
+                    <h6 class="insignia-footer-title">Support</h6>
+                    <ul class="list-unstyled mb-0 insignia-footer-list">
+                        <li><a href="{{ route('privacy-policy') }}">Privacy Policy</a></li>
+                        <li><a href="{{ route('refund-policy') }}">Refund Policy</a></li>
+                        <li><a href="{{ route('terms-and-conditions') }}">Terms & Conditions</a></li>
+                    </ul>
+                    <div class="insignia-footer-contact">
+                        <p class="mb-1">hello@insignia.store</p>
+                        <p class="mb-0">+91 98765 43210</p>
+                    </div>
                 </div>
 
             </div>
 
-            <hr class="my-4">
+            <hr class="insignia-footer-divider">
 
-            <div class="d-flex justify-content-between">
-
-                <span class="text-secondary small">
-                    © {{ date('Y') }} INSIGNIA. All rights reserved.
-                </span>
-
-                <span class="text-secondary small">
-                    Custom Merchandise
-                </span>
-
+            <div class="insignia-footer-bottom">
+                <span>© {{ date('Y') }} INSIGNIA. All rights reserved.</span>
+                <span>Custom Merchandise</span>
             </div>
 
         </div>
 
     </footer>
 
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const revealItems = document.querySelectorAll('.insignia-card, .insignia-testimonials-slider, .insignia-stat-box, .insignia-footer-brand, .insignia-footer-list li');
+
+            const revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: '0px 0px -10% 0px'
+            });
+
+            revealItems.forEach(function (item) {
+                item.classList.add('insignia-scroll-reveal');
+                revealObserver.observe(item);
+            });
+        });
+    </script>
 
     @stack('scripts')
 

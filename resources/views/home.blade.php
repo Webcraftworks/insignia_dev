@@ -8,6 +8,107 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
 
 @section('content')
 
+<style>
+    .insignia-testimonials-slider {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(201, 161, 90, 0.15);
+        padding: 0.85rem;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        animation: insignia-slider-float 7s ease-in-out infinite alternate;
+    }
+
+    .insignia-testimonials-slider:hover {
+        border-color: rgba(201, 161, 90, 0.3);
+        box-shadow: 0 0 0 1px rgba(201, 161, 90, 0.12), 0 0 28px rgba(201, 161, 90, 0.08);
+    }
+
+    .insignia-testimonial-track {
+        display: flex;
+        align-items: stretch;
+        gap: 1rem;
+        width: max-content;
+        min-width: max-content;
+        animation: insignia-marquee-slider 30s linear infinite;
+    }
+
+    .insignia-testimonials-slider:hover .insignia-testimonial-track {
+        animation-play-state: paused;
+    }
+
+    .insignia-testimonial-item {
+        display: flex;
+        align-items: stretch;
+        width: 220px;
+        min-width: 220px;
+        animation: insignia-card-drift 6s ease-in-out infinite alternate;
+    }
+
+    .insignia-testimonial-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(201, 161, 90, 0.12);
+        border-radius: 16px;
+        width: 100%;
+        min-height: 180px;
+        padding: 1rem;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .insignia-testimonial-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(201, 161, 90, 0.32);
+        box-shadow: 0 0 20px rgba(201, 161, 90, 0.08);
+    }
+
+    .insignia-testimonial-quote {
+        color: var(--insignia-muted);
+        font-size: 13.5px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .insignia-testimonial-name {
+        color: var(--insignia-white);
+        font-weight: 600;
+        margin-top: 1rem;
+    }
+
+    .insignia-testimonial-role {
+        color: var(--insignia-muted);
+        font-size: 12.5px;
+    }
+
+    @keyframes insignia-marquee-slider {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    @keyframes insignia-card-drift {
+        0% {
+            transform: translateY(0px);
+        }
+        100% {
+            transform: translateY(-4px);
+        }
+    }
+
+    @keyframes insignia-slider-float {
+        0% {
+            transform: translateY(0px);
+        }
+        100% {
+            transform: translateY(-3px);
+        }
+    }
+</style>
+
 {{-- =========================================================
     HERO
 ========================================================= --}}
@@ -24,10 +125,11 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
                 <div class="mb-4">
 
                     <span
-                        class="small text-uppercase"
+                        class="small text-uppercase insignia-word"
                         style="
                             color: var(--insignia-gold);
                             letter-spacing: 3px;
+                            --delay: 0.08s;
                         "
                     >
                         Custom-Printed, Verified Before Production
@@ -42,17 +144,18 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
                         line-height: 1.05;
                     "
                 >
-                    Every product,
+                    <span class="insignia-word" style="--delay: 0.02s;">Every</span>
+                    <span class="insignia-word" style="--delay: 0.10s;">product,</span>
                     <br>
 
-                    <em style="color: var(--insignia-gold);">
+                    <em class="insignia-highlight-word insignia-word" style="--delay: 0.18s;">
                         properly
                     </em>
-                    yours.
+                    <span class="insignia-word" style="--delay: 0.26s;">yours.</span>
                 </h1>
 
                 <p
-                    class="lead mb-4"
+                    class="lead mb-4 insignia-hero-subtitle"
                     style="
                         color: var(--insignia-muted);
                         max-width: 620px;
@@ -386,6 +489,273 @@ Create custom merchandise with your own designs. Upload your logo, customize pro
 
 </section>
 
+
+{{-- =========================================================
+    FEATURED COLLECTIONS
+========================================================= --}}
+
+<section class="insignia-section insignia-section-dark">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">
+                Popular Categories
+            </span>
+            <h2 class="insignia-serif mt-3 mb-3" style="color: var(--insignia-white);">
+                Made for everyday use and branded impact.
+            </h2>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 36px; color: var(--insignia-gold);">👕</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Apparel</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        Premium branded tees, hoodies, and uniforms built for everyday wear.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 36px; color: var(--insignia-gold);">🧳</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Corporate Kits</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        Presentation-ready gifting and team kits for offices and events.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 36px; color: var(--insignia-gold);">📝</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Office Essentials</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        Notebooks, planners, and branded accessories that feel premium.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="insignia-card h-100 p-4">
+                    <div class="mb-3" style="font-size: 36px; color: var(--insignia-gold);">🎁</div>
+                    <h4 class="insignia-serif" style="color: var(--insignia-white);">Gift Sets</h4>
+                    <p class="mb-0" style="color: var(--insignia-muted);">
+                        Personalized gift boxes designed for clients, teams, and celebrations.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{{-- =========================================================
+    WHY CHOOSE US
+========================================================= --}}
+
+<section class="insignia-section insignia-section-soft">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="small text-uppercase insignia-word" style="color: var(--insignia-gold); letter-spacing: 3px; --delay: 0.1s;">
+                Why INSIGNIA
+            </span>
+            <h2 class="insignia-serif mt-3 mb-3 insignia-word" style="color: var(--insignia-white); --delay: 0.15s;">
+                Built for quality, clarity, and brand confidence.
+            </h2>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="mb-3" style="font-size: 32px; color: var(--insignia-gold);">✓</div>
+                    <h5 class="insignia-serif" style="color: var(--insignia-white);">Design Preview</h5>
+                    <p class="mb-0" style="color: var(--insignia-muted);">See your print placement before production begins.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="mb-3" style="font-size: 32px; color: var(--insignia-gold);">⚡</div>
+                    <h5 class="insignia-serif" style="color: var(--insignia-white);">Fast Turnaround</h5>
+                    <p class="mb-0" style="color: var(--insignia-muted);">Quick support and production planning for your timeline.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="mb-3" style="font-size: 32px; color: var(--insignia-gold);">🔒</div>
+                    <h5 class="insignia-serif" style="color: var(--insignia-white);">Secure Checkout</h5>
+                    <p class="mb-0" style="color: var(--insignia-muted);">Trusted payments and straightforward order handling.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="insignia-card h-100 p-4 text-center">
+                    <div class="mb-3" style="font-size: 32px; color: var(--insignia-gold);">💬</div>
+                    <h5 class="insignia-serif" style="color: var(--insignia-white);">Expert Support</h5>
+                    <p class="mb-0" style="color: var(--insignia-muted);">Real help before, during, and after your order.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{{-- =========================================================
+    TESTIMONIALS
+========================================================= --}}
+
+<section class="insignia-section insignia-section-dark">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="small text-uppercase insignia-word" style="color: var(--insignia-gold); letter-spacing: 3px; --delay: 0.1s;">
+                Client Feedback
+            </span>
+            <h2 class="insignia-serif mt-3 mb-3 insignia-word" style="color: var(--insignia-white); --delay: 0.15s;">
+                Trusted by growing brands and creative teams.
+            </h2>
+        </div>
+
+        <div class="insignia-testimonials-slider">
+            <div class="insignia-testimonial-track">
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The quality was excellent and the mock preview made the process super easy.”
+                        </p>
+                        <div class="insignia-testimonial-name">Aarav Shah</div>
+                        <div class="insignia-testimonial-role">Marketing Lead</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The design and finish were exactly what we needed for our campaign gifts.”
+                        </p>
+                        <div class="insignia-testimonial-name">Riya Mehta</div>
+                        <div class="insignia-testimonial-role">Brand Manager</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “Very professional experience from design to delivery. The ordering flow is simple.”
+                        </p>
+                        <div class="insignia-testimonial-name">Kabir Verma</div>
+                        <div class="insignia-testimonial-role">Startup Founder</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The team understood our brand instantly. Our merch looked polished and professional.”
+                        </p>
+                        <div class="insignia-testimonial-name">Neha Kapoor</div>
+                        <div class="insignia-testimonial-role">Creative Director</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “We needed premium-looking office kits for our new team. The result exceeded expectations.”
+                        </p>
+                        <div class="insignia-testimonial-name">Ishaan Rao</div>
+                        <div class="insignia-testimonial-role">Operations Manager</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The print quality and personalization made this one of the smoothest purchases.”
+                        </p>
+                        <div class="insignia-testimonial-name">Simran Gill</div>
+                        <div class="insignia-testimonial-role">Partnerships Lead</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The quality was excellent and the mock preview made the process super easy.”
+                        </p>
+                        <div class="insignia-testimonial-name">Aarav Shah</div>
+                        <div class="insignia-testimonial-role">Marketing Lead</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The design and finish were exactly what we needed for our campaign gifts.”
+                        </p>
+                        <div class="insignia-testimonial-name">Riya Mehta</div>
+                        <div class="insignia-testimonial-role">Brand Manager</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “Very professional experience from design to delivery. The ordering flow is simple.”
+                        </p>
+                        <div class="insignia-testimonial-name">Kabir Verma</div>
+                        <div class="insignia-testimonial-role">Startup Founder</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The team understood our brand instantly. Our merch looked polished and professional.”
+                        </p>
+                        <div class="insignia-testimonial-name">Neha Kapoor</div>
+                        <div class="insignia-testimonial-role">Creative Director</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “We needed premium-looking office kits for our new team. The result exceeded expectations.”
+                        </p>
+                        <div class="insignia-testimonial-name">Ishaan Rao</div>
+                        <div class="insignia-testimonial-role">Operations Manager</div>
+                    </div>
+                </div>
+
+                <div class="insignia-testimonial-item">
+                    <div class="insignia-testimonial-card">
+                        <p class="insignia-testimonial-quote">
+                            “The print quality and personalization made this one of the smoothest purchases.”
+                        </p>
+                        <div class="insignia-testimonial-name">Simran Gill</div>
+                        <div class="insignia-testimonial-role">Partnerships Lead</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
 
 {{-- =========================================================
     CTA

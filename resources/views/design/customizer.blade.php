@@ -1,29 +1,159 @@
 @extends('layouts.app')
 
-@section('title', 'Customize Product')
+@section('title', 'Customize Product — INSIGNIA')
 
 @section('content')
 
-<div class="container-fluid py-4">
+<style>
+    body {
+        background: #0b0f14 !important;
+    }
 
-    <div class="row g-4">
+    main {
+        background: #0b0f14;
+    }
+
+    .insignia-customizer-page {
+        background: #0b0f14;
+        min-height: calc(100vh - 90px);
+        color: var(--insignia-white);
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .insignia-customizer-shell {
+        background: #0d1117;
+        border: 1px solid rgba(201, 161, 90, 0.2);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    }
+
+    .insignia-customizer-sidebar {
+        background: linear-gradient(180deg, #151b22 0%, #10161c 100%);
+        border-right: 1px solid rgba(201, 161, 90, 0.12);
+    }
+
+    .insignia-customizer-step {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(201, 161, 90, 0.12);
+        border: 1px solid rgba(201, 161, 90, 0.35);
+        color: var(--insignia-gold);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .insignia-customizer-panel {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(201, 161, 90, 0.12);
+        border-radius: 14px;
+        padding: 1rem;
+    }
+
+    .insignia-customizer-preview {
+        background: radial-gradient(circle at top, #1d2630 0%, #111820 60%, #0d1218 100%);
+        border: 1px solid rgba(201, 161, 90, 0.15);
+        border-radius: 18px;
+        min-height: 700px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+
+    .insignia-customizer-canvas-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #designCanvas {
+        max-width: 100%;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f8f5f0 0%, #efeae2 100%);
+        border: 1px solid rgba(201, 161, 90, 0.2);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .insignia-customizer-btn {
+        border-radius: 10px;
+        padding: 0.8rem 1rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .insignia-customizer-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .insignia-customizer-steps {
+        color: var(--insignia-white) !important;
+    }
+
+    .insignia-customizer-steps span,
+    .insignia-customizer-steps .step-text {
+        color: var(--insignia-white) !important;
+    }
+</style>
+
+<div class="container py-4 insignia-customizer-page">
+
+    <div class="mb-4">
+        <div class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 3px;">
+            Custom Design Studio
+        </div>
+        <h1 class="insignia-serif display-5 mt-3 mb-2" style="color: var(--insignia-white);">
+            {{ $product->name }}
+        </h1>
+        <div class="d-flex flex-wrap gap-3 small insignia-customizer-steps">
+            <span class="d-inline-flex align-items-center gap-2">
+                <span class="insignia-customizer-step">1</span>
+                <span class="step-text">Pick variant</span>
+            </span>
+            <span class="d-inline-flex align-items-center gap-2">
+                <span class="insignia-customizer-step">2</span>
+                <span class="step-text">Upload logo</span>
+            </span>
+            <span class="d-inline-flex align-items-center gap-2">
+                <span class="insignia-customizer-step">3</span>
+                <span class="step-text">Save & add to cart</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="insignia-customizer-shell row g-0">
 
         {{-- Left: Tools --}}
-        <div class="col-lg-3">
+        <div class="col-lg-4 insignia-customizer-sidebar">
 
-            <div class="card border-0 shadow-sm">
+            <div class="p-4 p-xl-5">
 
-                <div class="card-header bg-white border-0 p-4">
-                    <h5 class="fw-semibold mb-1">
+                <div class="insignia-customizer-panel mb-4">
+                    <div class="small text-uppercase" style="color: var(--insignia-gold); letter-spacing: 2px;">
+                        Selected Product
+                    </div>
+                    <h4 class="insignia-serif mt-2 mb-1" style="color: var(--insignia-white);">
+                        {{ $product->name }}
+                    </h4>
+                    <div style="color: var(--insignia-muted);">
+                        Variant: {{ $variant->size ?? 'Standard' }} / {{ $variant->color ?? 'Default' }}
+                    </div>
+                </div>
+
+                <div class="insignia-customizer-panel">
+                    <h5 class="fw-semibold mb-3" style="color: var(--insignia-white);">
                         Customize Design
                     </h5>
 
-                    <p class="text-secondary small mb-0">
-                        Upload your logo and position it on the product.
+                    <p class="mb-4" style="color: var(--insignia-muted); line-height: 1.7;">
+                        Upload your logo or artwork and place it on the product preview before saving.
                     </p>
-                </div>
-
-                <div class="card-body p-4">
 
                     {{-- Logo Upload --}}
                     <div class="mb-4">
@@ -31,6 +161,7 @@
                         <label
                             for="logoUpload"
                             class="form-label fw-semibold"
+                            style="color: var(--insignia-white);"
                         >
                             Upload Logo
                         </label>
@@ -40,9 +171,10 @@
                             id="logoUpload"
                             class="form-control"
                             accept="image/png,image/jpeg,image/webp"
+                            style="background: rgba(255,255,255,0.02); border-color: rgba(201,161,90,0.2); color: var(--insignia-white);"
                         >
 
-                        <div class="form-text">
+                        <div class="form-text" style="color: var(--insignia-muted);">
                             PNG, JPG or WEBP.
                         </div>
 
@@ -54,7 +186,7 @@
                         <button
                             type="button"
                             id="deleteObject"
-                            class="btn btn-outline-danger"
+                            class="btn btn-outline-danger insignia-customizer-btn"
                         >
                             <i class="bi bi-trash me-1"></i>
                             Remove Selected
@@ -63,7 +195,7 @@
                         <button
                             type="button"
                             id="clearCanvas"
-                            class="btn btn-outline-secondary"
+                            class="btn btn-outline-light insignia-customizer-btn"
                         >
                             <i class="bi bi-arrow-counterclockwise me-1"></i>
                             Reset Design
@@ -72,7 +204,8 @@
                         <button
                             type="button"
                             id="saveDesign"
-                            class="btn btn-dark"
+                            class="btn insignia-customizer-btn"
+                            style="background: var(--insignia-gold); color: #111; border: 1px solid var(--insignia-gold);"
                         >
                             <i class="bi bi-check-lg me-1"></i>
                             Save Design
@@ -92,34 +225,29 @@
         </div>
 
         {{-- Canvas --}}
-        <div class="col-lg-9">
+        <div class="col-lg-8">
 
-            <div class="card border-0 shadow-sm">
+            <div class="p-4 p-xl-5">
 
-                <div class="card-header bg-white border-0 p-4">
-
-                    <h5 class="fw-semibold mb-0">
-                        Design Preview
-                    </h5>
-
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-semibold mb-0" style="color: var(--insignia-white);">
+                            Design Preview
+                        </h5>
+                    </div>
+                    <div class="small" style="color: var(--insignia-muted);">
+                        Drag to position logo • Use delete/backspace to remove selection
+                    </div>
                 </div>
 
-                <div class="card-body p-4">
-
-                    <div
-                        class="d-flex justify-content-center align-items-center bg-light rounded-3 p-4"
-                        style="min-height: 650px;"
-                    >
-
+                <div class="insignia-customizer-preview">
+                    <div class="insignia-customizer-canvas-wrap">
                         <canvas
                             id="designCanvas"
                             width="800"
                             height="600"
-                            style="max-width: 100%;"
                         ></canvas>
-
                     </div>
-
                 </div>
 
             </div>
@@ -144,8 +272,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const canvas = new fabric.Canvas(canvasElement, {
         preserveObjectStacking: true,
-        selection: true
+        selection: true,
+        backgroundColor: '#f7f3ee'
     });
+
+    canvas.renderAll();
 
     const logoUpload = document.getElementById('logoUpload');
     const deleteObject = document.getElementById('deleteObject');
