@@ -14,263 +14,152 @@
 @section('content')
 
 <section class="insignia-section insignia-section-dark">
-
     <div class="container">
+        <div class="insignia-shop-hero insignia-card mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="small text-uppercase insignia-section-kicker">
+                        {{ isset($category) ? 'Collection' : 'Shop' }}
+                    </span>
+                    <h1 class="display-4 insignia-serif mt-3 mb-3" style="color: var(--insignia-white);">
+                        {{ $category->name ?? 'All Products' }}
+                    </h1>
+                    <p class="mb-0 insignia-shop-hero-copy">
+                        Discover premium essentials designed for teams, founders, creators, and brands who want every product to feel elevated.
+                    </p>
+                </div>
 
-        {{-- Page Heading --}}
-        <div class="mb-5">
-
-            <span
-                class="small text-uppercase"
-                style="
-                    color: var(--insignia-gold);
-                    letter-spacing: 3px;
-                "
-            >
-                {{ isset($category) ? 'Collection' : 'Shop' }}
-            </span>
-
-            <h1
-                class="display-4 insignia-serif mt-3 mb-3"
-                style="color: var(--insignia-white);"
-            >
-                {{ $category->name ?? 'All Products' }}
-            </h1>
-
-            <p
-                class="mb-0"
-                style="
-                    color: var(--insignia-muted);
-                    max-width: 650px;
-                "
-            >
-                Discover products ready to be customized
-                with your own design.
-            </p>
-
+                <div class="col-lg-5">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="insignia-shop-metric">
+                                <span class="value">2500+</span>
+                                <span class="label">Orders</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="insignia-shop-metric">
+                                <span class="value">4.9/5</span>
+                                <span class="label">Rating</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="insignia-shop-metric">
+                                <span class="value">7 Days</span>
+                                <span class="label">Support</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="insignia-shop-metric">
+                                <span class="value">100%</span>
+                                <span class="label">Custom</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-
         <div class="row g-5">
+            <aside class="col-lg-3">
+                <div class="insignia-category-card insignia-card h-100 p-4">
+                    <div class="small text-uppercase mb-3 insignia-section-kicker">
+                        Categories
+                    </div>
 
-            {{-- Categories --}}
-            <div class="col-lg-2">
-
-                <div class="small text-uppercase mb-3"
-                    style="
-                        color: var(--insignia-gold);
-                        letter-spacing: 2px;
-                    "
-                >
-                    Categories
-                </div>
-
-                <div class="d-flex flex-column gap-2">
-
-                    <a
-                        href="{{ route('shop.index') }}"
-                        class="text-decoration-none py-2"
-                        style="
-                            color: {{ !isset($category)
-                                ? 'var(--insignia-white)'
-                                : 'var(--insignia-muted)' }};
-                        "
-                    >
-                        All Products
-                    </a>
-
-                    @foreach($categories as $item)
-
+                    <div class="d-flex flex-column gap-2">
                         <a
-                            href="{{ route('shop.category', $item->slug) }}"
-                            class="text-decoration-none py-2"
-                            style="
-                                color: {{ isset($category) && $category->id === $item->id
-                                    ? 'var(--insignia-gold)'
-                                    : 'var(--insignia-muted)' }};
-                            "
+                            href="{{ route('shop.index') }}"
+                            class="insignia-category-link {{ !isset($category) ? 'active' : '' }}"
                         >
-                            {{ $item->name }}
+                            All Products
                         </a>
 
-                    @endforeach
-
+                        @foreach($categories as $item)
+                            <a
+                                href="{{ route('shop.category', $item->slug) }}"
+                                class="insignia-category-link {{ isset($category) && $category->id === $item->id ? 'active' : '' }}"
+                            >
+                                {{ $item->name }}
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
+            </aside>
 
-            </div>
-
-
-            {{-- Products --}}
-            <div class="col-lg-10">
-
+            <div class="col-lg-9">
                 @if($products->count())
-
                     <div class="row g-4">
-
                         @foreach($products as $product)
-
                             <div class="col-sm-6 col-xl-4">
-
-                                <div class="insignia-card h-100 overflow-hidden">
-
-                                    {{-- Product Image --}}
-                                    <a
-                                        href="{{ route('product.show', $product->slug) }}"
-                                        class="text-decoration-none"
-                                    >
-
-                                        <div
-                                            class="d-flex align-items-center justify-content-center"
-                                            style="
-                                                height: 340px;
-                                                background: #151a22;
-                                            "
-                                        >
-
+                                <div class="insignia-product-card insignia-card h-100 overflow-hidden">
+                                    <a href="{{ route('product.show', $product->slug) }}" class="text-decoration-none">
+                                        <div class="insignia-product-image-wrap">
                                             @php
                                                 $image = $product->images->first();
                                             @endphp
 
                                             @if($image)
-
                                                 <img
                                                     src="{{ asset('storage/' . $image->image_path) }}"
                                                     alt="{{ $image->alt_text ?: $product->name }}"
-                                                    class="img-fluid"
-                                                    style="
-                                                        max-height: 300px;
-                                                        width: 100%;
-                                                        object-fit: contain;
-                                                    "
+                                                    class="img-fluid insignia-product-image"
                                                 >
-
                                             @else
-
-                                                <div
-                                                    class="text-center"
-                                                    style="color: var(--insignia-muted);"
-                                                >
+                                                <div class="text-center" style="color: var(--insignia-muted);">
                                                     <i class="bi bi-image fs-1"></i>
-
-                                                    <div class="small mt-2">
-                                                        Product Image
-                                                    </div>
+                                                    <div class="small mt-2">Product Image</div>
                                                 </div>
-
                                             @endif
-
                                         </div>
-
                                     </a>
 
-
-                                    {{-- Product Information --}}
                                     <div class="p-4">
-
                                         @if($product->category)
-
-                                            <div
-                                                class="small text-uppercase mb-2"
-                                                style="
-                                                    color: var(--insignia-gold);
-                                                    letter-spacing: 1.5px;
-                                                "
-                                            >
+                                            <div class="small text-uppercase mb-2 insignia-section-kicker">
                                                 {{ $product->category->name }}
                                             </div>
-
                                         @endif
 
-                                        <h3
-                                            class="h5 insignia-serif mb-2"
-                                            style="color: var(--insignia-white);"
-                                        >
+                                        <h3 class="h5 insignia-serif mb-2" style="color: var(--insignia-white);">
                                             {{ $product->name }}
                                         </h3>
 
-                                        <div class="d-flex justify-content-between align-items-center">
-
-                                            <span
-                                                class="fw-semibold"
-                                                style="color: var(--insignia-white);"
-                                            >
-                                                ₹{{ number_format($product->base_price, 2) }}
-                                            </span>
-
-                                            <a
-                                                href="{{ route('product.show', $product->slug) }}"
-                                                class="small text-decoration-none"
-                                                style="
-                                                    color: var(--insignia-gold);
-                                                "
-                                            >
-                                                View Product →
-                                            </a>
-
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                            <span class="insignia-price">₹{{ number_format($product->base_price, 2) }}</span>
+                                            <span class="insignia-rating"><i class="bi bi-star-fill"></i> 4.9</span>
                                         </div>
 
+                                        <div class="d-flex gap-2">
+                                            <a href="{{ route('product.show', $product->slug) }}" class="btn-insignia flex-grow-1">
+                                                View Product
+                                            </a>
+                                        </div>
                                     </div>
-
                                 </div>
-
                             </div>
-
                         @endforeach
-
                     </div>
 
-
-                    {{-- Pagination --}}
                     @if($products->hasPages())
-
-                        <div class="mt-5">
-
+                        <div class="mt-5 insignia-pagination-wrap">
                             {{ $products->links() }}
-
                         </div>
-
                     @endif
-
                 @else
-
-                    <div
-                        class="insignia-card text-center p-5"
-                    >
-
-                        <div
-                            class="mb-3"
-                            style="
-                                color: var(--insignia-gold);
-                                font-size: 45px;
-                            "
-                        >
+                    <div class="insignia-card text-center p-5">
+                        <div class="mb-3" style="color: var(--insignia-gold); font-size: 45px;">
                             <i class="bi bi-box-seam"></i>
                         </div>
-
-                        <h3
-                            class="insignia-serif"
-                            style="color: var(--insignia-white);"
-                        >
-                            No products found
-                        </h3>
-
-                        <p
-                            style="color: var(--insignia-muted);"
-                        >
-                            There are currently no products
-                            available in this collection.
+                        <h3 class="insignia-serif" style="color: var(--insignia-white);">No products found</h3>
+                        <p style="color: var(--insignia-muted); margin-bottom: 0;">
+                            There are currently no products in this collection.
                         </p>
-
                     </div>
-
                 @endif
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
 @endsection
