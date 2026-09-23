@@ -178,20 +178,13 @@
 
                 <div class="d-flex align-items-center gap-3 insignia-nav-actions">
 
-                     @if(auth('web')->check())
-
-                        <a
-                            href="{{ route('orders.index') }}"
-                            class="nav-link insignia-nav-action"
-                        >
-                            Account
-                        </a>
-
+                    @auth('web')
                         <a
                             href="{{ route('cart.index') }}"
-                            class="nav-link insignia-nav-action"
+                            class="insignia-cart-link"
+                            aria-label="Shopping cart"
                         >
-                            Cart
+                            <i class="bi bi-bag"></i>
                             @php
                                 $cartCount = collect(
                                     session('cart', [])
@@ -205,38 +198,53 @@
                             @endif
                         </a>
 
-                        <a
-                            href="{{ route('orders.index') }}"
-                            class="nav-link insignia-nav-action"
-                        >
-                            Orders
-                        </a>
-
-                        <span
-                            class="nav-link insignia-user-pill"
-                        >
-                            {{ auth('web')->user()->name }}
-                        </span>
-
-                        <form
-                            method="POST"
-                            action="{{ route('logout') }}"
-                            class="d-inline"
-                        >
-                            @csrf
-
+                        <div class="dropdown insignia-account-menu">
                             <button
-                                type="submit"
-                                class="nav-link border-0 bg-transparent insignia-nav-action"
-                                style="cursor: pointer;"
+                                class="btn btn-link insignia-account-trigger dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
                             >
-                                Logout
+                                <span class="insignia-account-icon">
+                                    <i class="bi bi-person-circle"></i>
+                                </span>
+                                <span class="insignia-account-name">
+                                    {{ auth('web')->user()->name }}
+                                </span>
                             </button>
 
-                        </form>
-
+                            <ul class="dropdown-menu dropdown-menu-dark insignia-account-dropdown">
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('account.profile') }}">
+                                        <i class="bi bi-person-lines-fill"></i>
+                                        Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('account.orders') }}">
+                                        <i class="bi bi-bag-check"></i>
+                                        Orders
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('account.addresses') }}">
+                                        <i class="bi bi-geo-alt"></i>
+                                        Address
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger logout-item">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                            Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     @else
-
                         <a
                             href="{{ route('login') }}"
                             class="insignia-auth-link"
@@ -250,8 +258,7 @@
                         >
                             Register
                         </a>
-
-                    @endif
+                    @endauth
 
                 </div>
 

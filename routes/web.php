@@ -280,9 +280,30 @@ Route::middleware('auth:web')->group(function () {
     Route::get(
         '/orders',
         function () {
-            return 'My Orders';
+            return view('account.orders');
         }
     )->name('orders.index');
+
+    Route::get(
+        '/account/profile',
+        function () {
+            return view('account.profile');
+        }
+    )->name('account.profile');
+
+    Route::get(
+        '/account/orders',
+        function () {
+            return view('account.orders');
+        }
+    )->name('account.orders');
+
+    Route::get(
+        '/account/addresses',
+        function () {
+            return view('account.addresses');
+        }
+    )->name('account.addresses');
 
 
     /*
