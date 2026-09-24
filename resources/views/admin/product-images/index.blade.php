@@ -69,7 +69,11 @@
 
                         <td class="px-4">
 
-                            @if($image->image_path)
+                            @php
+                                $hasImage = !empty($image->image_path) && Storage::disk('public')->exists($image->image_path);
+                            @endphp
+
+                            @if($hasImage)
 
                                 <img
                                     src="{{ asset('storage/' . $image->image_path) }}"

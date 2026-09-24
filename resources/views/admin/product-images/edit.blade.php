@@ -128,7 +128,11 @@
 
                         <div class="border rounded-3 p-3">
 
-                            @if($productImage->image_path)
+                            @php
+                                $hasImage = !empty($productImage->image_path) && Storage::disk('public')->exists($productImage->image_path);
+                            @endphp
+
+                            @if($hasImage)
 
                                 <img
                                     src="{{ asset('storage/' . $productImage->image_path) }}"

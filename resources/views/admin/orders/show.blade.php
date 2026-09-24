@@ -42,44 +42,48 @@
                         <tbody>
                             @foreach($order->items as $item)
                                 @php
+                                    $productImagePath = $item->product?->images?->first()?->image_path ?? null;
                                     $fullDesignPath = $item->design?->design_image_path ?: ($item->final_design_image_path ?? null);
                                     $logoPath = $item->design?->logo_image_path ?: ($item->final_design_image_path ?? null);
+                                    $productImageUrl = $productImagePath ? asset('storage/' . $productImagePath) : null;
                                     $fullDesignUrl = $fullDesignPath ? asset('storage/' . $fullDesignPath) : null;
                                     $logoUrl = $logoPath && $logoPath !== $fullDesignPath ? asset('storage/' . $logoPath) : null;
                                 @endphp
                                 <tr>
                                     <td class="px-4">
-                                        <div class="d-flex flex-column gap-2">
-                                            <span>{{ $item->product?->name ?? 'Product' }}</span>
-                                            @if($fullDesignUrl || $logoUrl)
-                                                <div class="d-flex flex-wrap gap-2">
-                                                    @if($fullDesignUrl)
-                                                        <img
-                                                            src="{{ $fullDesignUrl }}"
-                                                            alt="Custom design preview"
-                                                            class="img-fluid rounded border"
-                                                            style="width: 90px; height: 90px; object-fit: cover;"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#designModal{{ $item->id }}"
-                                                            role="button"
-                                                        >
-                                                    @endif
-                                                    @if($logoUrl)
-                                                        <img
-                                                            src="{{ $logoUrl }}"
-                                                            alt="Uploaded logo"
-                                                            class="img-fluid rounded border"
-                                                            style="width: 90px; height: 90px; object-fit: cover;"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#designModal{{ $item->id }}"
-                                                            role="button"
-                                                        >
-                                                    @endif
-                                                </div>
-                                                {{-- <button type="button" class="btn btn-link p-0 text-start small text-primary" data-bs-toggle="modal" data-bs-target="#designModal{{ $item->id }}">
-                                                    View Artwork
-                                                </button> --}}
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if($productImageUrl)
+                                                <img src="{{ $productImageUrl }}" alt="Product image" class="img-fluid rounded border" style="width: 56px; height: 56px; object-fit: cover;">
                                             @endif
+                                            <div class="d-flex flex-column gap-2">
+                                                <span>{{ $item->product?->name ?? 'Product' }}</span>
+                                                @if($fullDesignUrl || $logoUrl)
+                                                    <div class="d-flex flex-wrap gap-2">
+                                                        @if($fullDesignUrl)
+                                                            <img
+                                                                src="{{ $fullDesignUrl }}"
+                                                                alt="Custom design preview"
+                                                                class="img-fluid rounded border"
+                                                                style="width: 90px; height: 90px; object-fit: cover;"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#designModal{{ $item->id }}"
+                                                                role="button"
+                                                            >
+                                                        @endif
+                                                        @if($logoUrl)
+                                                            <img
+                                                                src="{{ $logoUrl }}"
+                                                                alt="Uploaded logo"
+                                                                class="img-fluid rounded border"
+                                                                style="width: 90px; height: 90px; object-fit: cover;"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#designModal{{ $item->id }}"
+                                                                role="button"
+                                                            >
+                                                        @endif
+                                                    </div>
+                                                @endif
+                                            </div>
                                         </div>
                                     </td>
                                     <td>{{ $item->variant?->size ?? '—' }} {{ $item->variant?->color ?? '' }}</td>

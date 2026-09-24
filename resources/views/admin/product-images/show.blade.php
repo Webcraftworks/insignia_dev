@@ -60,7 +60,11 @@
 
             <div class="card-body p-4">
 
-                @if($productImage->image_path)
+                @php
+                    $hasImage = !empty($productImage->image_path) && Storage::disk('public')->exists($productImage->image_path);
+                @endphp
+
+                @if($hasImage)
 
                     <div class="text-center bg-light rounded-3 p-4">
 

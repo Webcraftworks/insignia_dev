@@ -41,8 +41,10 @@
                     @forelse($orders as $order)
                         @php
                             $firstItem = $order->items->first();
+                            $productImagePath = $firstItem?->product?->images?->first()?->image_path ?? null;
                             $fullDesignPath = $firstItem?->design?->design_image_path ?: ($firstItem?->final_design_image_path ?? null);
                             $logoPath = $firstItem?->design?->logo_image_path ?: ($firstItem?->final_design_image_path ?? null);
+                            $productImageUrl = $productImagePath ? asset('storage/' . $productImagePath) : null;
                             $fullDesignUrl = $fullDesignPath ? asset('storage/' . $fullDesignPath) : null;
                             $logoUrl = $logoPath && $logoPath !== $fullDesignPath ? asset('storage/' . $logoPath) : null;
                         @endphp
@@ -54,8 +56,11 @@
                             <td class="px-4 fw-semibold">{{ $order->order_number }}</td>
                             <td>{{ $order->user?->name ?? 'N/A' }}</td>
                             <td>
-                                @if($fullDesignUrl || $logoUrl)
+                                @if($productImageUrl || $fullDesignUrl || $logoUrl)
                                     <div class="d-flex gap-2 align-items-center flex-wrap">
+                                        @if($productImageUrl)
+                                            <img src="{{ $productImageUrl }}" alt="Product" class="img-fluid rounded border" style="width: 42px; height: 42px; object-fit: cover;">
+                                        @endif
                                         @if($fullDesignUrl)
                                             <img src="{{ $fullDesignUrl }}" alt="Artwork" class="img-fluid rounded border" style="width: 42px; height: 42px; object-fit: cover;">
                                         @endif

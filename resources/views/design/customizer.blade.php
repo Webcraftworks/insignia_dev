@@ -64,21 +64,27 @@
         align-items: center;
         justify-content: center;
         padding: 1.5rem;
+        overflow: hidden;
     }
 
     .insignia-customizer-canvas-wrap {
-        width: 100%;
+        width: min(100%, 860px);
         display: flex;
         justify-content: center;
         align-items: center;
+        overflow: hidden;
     }
 
     #designCanvas {
+        width: 100%;
         max-width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
         border-radius: 12px;
         background: linear-gradient(135deg, #f8f5f0 0%, #efeae2 100%);
         border: 1px solid rgba(201, 161, 90, 0.2);
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+        touch-action: none;
     }
 
     .insignia-customizer-btn {
@@ -99,6 +105,30 @@
     .insignia-customizer-steps span,
     .insignia-customizer-steps .step-text {
         color: var(--insignia-white) !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .insignia-customizer-preview {
+            min-height: 420px;
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .insignia-customizer-preview {
+            min-height: 300px;
+            padding: 0.75rem;
+        }
+
+        .insignia-customizer-shell {
+            border-radius: 12px;
+        }
+
+        .insignia-customizer-step {
+            width: 24px;
+            height: 24px;
+            font-size: 11px;
+        }
     }
 </style>
 
@@ -296,8 +326,42 @@ document.addEventListener('DOMContentLoaded', function () {
         backgroundColor: '#f7f3ee',
         centeredScaling: true,
         uniformScaling: false,
-        allowTouchScrolling: true
+        allowTouchScrolling: true,
+        imageSmoothingEnabled: true
     });
+
+    function resizeCanvasToFit() {
+        const wrap = document.querySelector('.insignia-customizer-canvas-wrap');
+
+        if (!wrap) {
+            return;
+        }
+
+        const maxWidth = Math.min(wrap.clientWidth, 860);
+        const targetWidth = Math.max(280, Math.min(maxWidth, 860));
+        const targetHeight = Math.max(260, targetWidth * 0.75);
+
+        canvas.setDimensions({
+            width: targetWidth,
+            height: targetHeight
+        });
+
+        if (canvas.backgroundImage) {
+            const bg = canvas.backgroundImage;
+            const scale = Math.min(targetWidth / bg.width, targetHeight / bg.height);
+
+            bg.scale(scale);
+            bg.set({
+                left: (targetWidth - bg.getScaledWidth()) / 2,
+                top: (targetHeight - bg.getScaledHeight()) / 2
+            });
+        }
+
+        canvas.renderAll();
+    }
+
+    resizeCanvasToFit();
+    window.addEventListener('resize', resizeCanvasToFit);
 
     canvas.renderAll();
 
@@ -356,6 +420,13 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             canvas.backgroundImage = image;
+            canvas.renderAll();
+
+            canvas.backgroundImage = image;
+
+            requestAnimationFrame(function () {
+                resizeCanvasToFit();
+            });
 
             canvas.renderAll();
 

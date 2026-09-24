@@ -50,6 +50,40 @@
         cursor: not-allowed;
         text-decoration: line-through;
     }
+
+    .insignia-product-gallery-stage {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 580px;
+        height: clamp(360px, 56vw, 620px);
+        overflow: hidden;
+        background: linear-gradient(180deg, #151a22 0%, #10161c 100%);
+        border: 1px solid rgba(201, 161, 90, 0.12);
+        border-radius: 18px;
+        padding: 1rem;
+    }
+
+    .insignia-product-gallery-image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    @media (max-width: 767.98px) {
+        .insignia-product-gallery-stage {
+            min-height: 320px;
+            height: 52vw;
+            min-height: 340px;
+            padding: 0.75rem;
+            border-radius: 12px;
+        }
+    }
 </style>
 @section('content')
 
@@ -117,55 +151,41 @@
 
                         @php
                             $mainImage = $product->images->first();
+                            $hasValidMainImage = $mainImage && $mainImage->image_path && Storage::disk('public')->exists($mainImage->image_path);
                         @endphp
 
-                        <div class="col-12">
+                        @if($hasValidMainImage)
+                            <div class="col-12">
 
-                            <div
-                                class="insignia-card d-flex align-items-center justify-content-center overflow-hidden"
-                                style="
-                                    min-height: 500px;
-                                    background: #151a22;
-                                "
-                            >
-
-                                <img
-                                    src="{{ asset('storage/' . $mainImage->image_path) }}"
-                                    alt="{{ $mainImage->alt_text ?: $product->name }}"
-                                    class="img-fluid"
-                                    style="
-                                        max-height: 600px;
-                                        width: 100%;
-                                        object-fit: contain;
-                                    "
-                                >
+                                <div class="insignia-product-gallery-stage">
+                                    <img
+                                        src="{{ asset('storage/' . $mainImage->image_path) }}"
+                                        alt="{{ $mainImage->alt_text ?: $product->name }}"
+                                        class="insignia-product-gallery-image"
+                                    >
+                                </div>
 
                             </div>
-
-                        </div>
+                        @else
+                            <div class="col-12">
+                                <div class="insignia-product-gallery-stage">
+                                    <div class="text-center" style="color: var(--insignia-muted);">
+                                        <i class="bi bi-image fs-1"></i>
+                                        <div class="mt-2">No Image</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
 
                     @else
 
                         <div class="col-12">
 
-                            <div
-                                class="insignia-card d-flex align-items-center justify-content-center"
-                                style="min-height: 500px;"
-                            >
-
-                                <div
-                                    class="text-center"
-                                    style="color: var(--insignia-muted);"
-                                >
-
+                            <div class="insignia-product-gallery-stage">
+                                <div class="text-center" style="color: var(--insignia-muted);">
                                     <i class="bi bi-image fs-1"></i>
-
-                                    <div class="mt-2">
-                                        No product image available
-                                    </div>
-
+                                    <div class="mt-2">No Image</div>
                                 </div>
-
                             </div>
 
                         </div>

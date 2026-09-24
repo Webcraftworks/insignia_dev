@@ -97,18 +97,19 @@
                                         <div class="insignia-product-image-wrap">
                                             @php
                                                 $image = $product->images->first();
+                                                $hasValidImage = $image && $image->image_path && Storage::disk('public')->exists($image->image_path);
                                             @endphp
 
-                                            @if($image)
+                                            @if($hasValidImage)
                                                 <img
                                                     src="{{ asset('storage/' . $image->image_path) }}"
                                                     alt="{{ $image->alt_text ?: $product->name }}"
                                                     class="img-fluid insignia-product-image"
                                                 >
                                             @else
-                                                <div class="text-center" style="color: var(--insignia-muted);">
+                                                <div class="text-center" style="color: var(--insignia-muted); padding: 1rem;">
                                                     <i class="bi bi-image fs-1"></i>
-                                                    <div class="small mt-2">Product Image</div>
+                                                    <div class="small mt-2">No Image</div>
                                                 </div>
                                             @endif
                                         </div>
