@@ -12,11 +12,30 @@ class ProductRequest extends FormRequest
         return auth('admin')->check();
     }
 
+    protected function prepareForValidation(): void
+    {
+        $data = $this->all();
+
+        if (array_key_exists('base_price', $data) && ($data['base_price'] === '' || $data['base_price'] === null)) {
+            $data['base_price'] = 0;
+        }
+
+        if (array_key_exists('coupon_amount', $data) && ($data['coupon_amount'] === '' || $data['coupon_amount'] === null)) {
+            $data['coupon_amount'] = null;
+        }
+
+        if (array_key_exists('advance_amount', $data) && ($data['advance_amount'] === '' || $data['advance_amount'] === null)) {
+            $data['advance_amount'] = null;
+        }
+
+        $this->replace($data);
+    }
+
     public function rules(): array
     {
         $productId = $this->route('product')?->id;
 
-        return [
+        $rules = [
             'name' => [
                 'required',
                 'string',
@@ -36,7 +55,24 @@ class ProductRequest extends FormRequest
             ],
 
             'base_price' => [
-                'required',
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'coupon_available' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'coupon_amount' => [
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'advance_amount' => [
+                'nullable',
                 'numeric',
                 'min:0',
             ],
@@ -86,5 +122,15 @@ class ProductRequest extends FormRequest
                 'boolean',
             ],
         ];
+
+        if ($this->boolean('coupon_available')) {
+            $rules['advance_amount'] = [
+                'required',
+                'numeric',
+                'min:0',
+            ];
+        }
+
+        return $rules;
     }
 }

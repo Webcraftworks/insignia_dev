@@ -13,6 +13,9 @@ class Product extends Model
         'slug',
         'category_id',
         'base_price',
+        'coupon_available',
+        'coupon_amount',
+        'advance_amount',
         'description',
         'status',
         'seo_title',
@@ -25,6 +28,9 @@ class Product extends Model
 
     protected $casts = [
         'base_price' => 'decimal:2',
+        'coupon_available' => 'boolean',
+        'coupon_amount' => 'decimal:2',
+        'advance_amount' => 'decimal:2',
         'noindex' => 'boolean',
     ];
 

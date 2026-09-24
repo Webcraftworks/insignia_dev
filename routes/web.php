@@ -20,6 +20,8 @@ use App\Http\Controllers\DesignController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\RecentProjectPublicController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AddressController;
 
 // Website Customer Authentication
 use App\Http\Controllers\Auth\CustomerAuthController;
@@ -37,6 +39,8 @@ use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\RecentProjectController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\OrderController;
 
 
 /*
@@ -163,6 +167,16 @@ Route::get(
     '/cart',
     [CartController::class, 'index']
 )->name('cart.index');
+
+Route::post(
+    '/cart/coupon',
+    [CartController::class, 'applyCoupon']
+)->name('cart.coupon.apply');
+
+Route::delete(
+    '/cart/coupon',
+    [CartController::class, 'removeCoupon']
+)->name('cart.coupon.remove');
 
 
 // Add To Cart
@@ -307,31 +321,48 @@ Route::middleware('auth:web')->group(function () {
 
     Route::get(
         '/orders',
-        function () {
-            return view('account.orders');
-        }
+        [AccountController::class, 'orders']
     )->name('orders.index');
 
     Route::get(
+        '/orders/{order}',
+        [AccountController::class, 'showOrder']
+    )->name('orders.show');
+
+    Route::get(
         '/account/profile',
-        function () {
-            return view('account.profile');
-        }
+        [AccountController::class, 'profile']
     )->name('account.profile');
+
+    Route::put(
+        '/account/profile',
+        [AccountController::class, 'updateProfile']
+    )->name('account.profile.update');
 
     Route::get(
         '/account/orders',
-        function () {
-            return view('account.orders');
-        }
+        [AccountController::class, 'orders']
     )->name('account.orders');
 
     Route::get(
         '/account/addresses',
-        function () {
-            return view('account.addresses');
-        }
+        [AccountController::class, 'addresses']
     )->name('account.addresses');
+
+    Route::post(
+        '/account/addresses',
+        [AddressController::class, 'store']
+    )->name('account.addresses.store');
+
+    Route::patch(
+        '/account/addresses/{address}/default',
+        [AddressController::class, 'setDefault']
+    )->name('account.addresses.default');
+
+    Route::delete(
+        '/account/addresses/{address}',
+        [AddressController::class, 'destroy']
+    )->name('account.addresses.destroy');
 
 
     /*
@@ -508,6 +539,16 @@ Route::middleware('auth:admin')
         Route::resource(
             'announcements',
             AnnouncementController::class
+        );
+
+        Route::resource(
+            'coupons',
+            CouponController::class
+        );
+
+        Route::resource(
+            'orders',
+            OrderController::class
         );
 
         Route::get(

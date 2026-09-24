@@ -308,6 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const clearCanvas = document.getElementById('clearCanvas');
     const saveDesign = document.getElementById('saveDesign');
     const designMessage = document.getElementById('designMessage');
+    let uploadedLogoImageData = null;
 
     /*
     |--------------------------------------------------------------------------
@@ -386,6 +387,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const reader = new FileReader();
 
         reader.onload = function (readerEvent) {
+
+            uploadedLogoImageData = readerEvent.target.result;
 
             fabric.FabricImage.fromURL(readerEvent.target.result)
                 .then(function (image) {
@@ -563,6 +566,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             body: JSON.stringify({
                 design_image: designImage,
+                logo_image: uploadedLogoImageData,
                 canvas_json: canvasJson,
                 product_id: {{ $product->id }},
                 variant_id: {{ $variant->id }}

@@ -444,6 +444,72 @@
 
                     </div>
 
+                    <div class="mb-4">
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                type="hidden"
+                                name="coupon_available"
+                                value="0"
+                            >
+
+                            <input
+                                type="checkbox"
+                                id="coupon_available"
+                                name="coupon_available"
+                                value="1"
+                                class="form-check-input"
+                                @checked(old('coupon_available'))
+                            >
+
+                            <label
+                                for="coupon_available"
+                                class="form-check-label fw-semibold"
+                            >
+                                COD available
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4 d-none" id="advanceAmountWrapper">
+
+                        <label
+                            for="advance_amount"
+                            class="form-label fw-semibold"
+                        >
+                            Advance Amount
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                ₹
+                            </span>
+
+                            <input
+                                type="number"
+                                id="advance_amount"
+                                name="advance_amount"
+                                step="0.01"
+                                min="0"
+                                class="form-control @error('advance_amount') is-invalid @enderror"
+                                value="{{ old('advance_amount') }}"
+                                placeholder="100.00"
+                            >
+
+                        </div>
+
+                        @error('advance_amount')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                    </div>
+
                     <div class="mb-0">
 
                         <label
@@ -520,5 +586,23 @@
     </div>
 
 </form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const codToggle = document.getElementById('coupon_available');
+        const advanceWrapper = document.getElementById('advanceAmountWrapper');
+
+        if (!codToggle || !advanceWrapper) {
+            return;
+        }
+
+        const syncCodVisibility = () => {
+            advanceWrapper.classList.toggle('d-none', !codToggle.checked);
+        };
+
+        codToggle.addEventListener('change', syncCodVisibility);
+        syncCodVisibility();
+    });
+</script>
 
 @endsection

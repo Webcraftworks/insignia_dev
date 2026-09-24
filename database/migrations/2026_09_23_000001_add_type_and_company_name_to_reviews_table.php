@@ -19,7 +19,9 @@ return new class extends Migration
             }
         });
 
-        DB::statement('ALTER TABLE reviews MODIFY product_id BIGINT UNSIGNED NULL');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE reviews MODIFY product_id BIGINT UNSIGNED NULL');
+        }
     }
 
     public function down(): void
@@ -34,6 +36,8 @@ return new class extends Migration
             }
         });
 
-        DB::statement('ALTER TABLE reviews MODIFY product_id BIGINT UNSIGNED NOT NULL');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE reviews MODIFY product_id BIGINT UNSIGNED NOT NULL');
+        }
     }
 };

@@ -294,15 +294,37 @@
                             Order Summary
                         </h4>
 
-                        <div
-                            class="d-flex justify-content-between mb-3"
-                            style="color: var(--insignia-muted);"
-                        >
-                            <span>Subtotal</span>
+                        <form id="couponForm" method="POST" action="{{ route('cart.coupon.apply') }}" class="mb-4">
+                            @csrf
+                            <label for="couponCode" class="form-label" style="color: var(--insignia-muted);">Coupon code</label>
+                            <div class="input-group">
+                                <input
+                                    id="couponCode"
+                                    name="code"
+                                    type="text"
+                                    class="form-control"
+                                    value="{{ old('code', session('applied_coupon.code', '')) }}"
+                                    placeholder="SAVE10"
+                                    style="background: var(--insignia-bg-card); color: var(--insignia-white); border-color: var(--insignia-border);"
+                                >
+                                <button type="submit" class="btn btn-outline-light">Apply</button>
+                            </div>
+                        </form>
 
-                        <span id="cartTotal">
-                            ₹{{ number_format($total, 2) }}
-                        </span>
+                        <div id="couponStatus" class="small mb-3" style="color: var(--insignia-gold);">
+                            @if(session('applied_coupon.code'))
+                                Coupon applied: {{ session('applied_coupon.code') }}
+                            @endif
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3" style="color: var(--insignia-muted);">
+                            <span>Subtotal</span>
+                            <span id="cartTotal">₹{{ number_format($total, 2) }}</span>
+                        </div>
+
+                        <div id="couponDiscountRow" class="d-flex justify-content-between mb-3 {{ session('applied_coupon.code') ? '' : 'd-none' }}" style="color: var(--insignia-muted);">
+                            <span>Coupon Discount</span>
+                            <span id="couponDiscount">-₹{{ number_format($couponDiscount ?? (float) session('coupon_discount', 0), 2) }}</span>
                         </div>
 
                         <hr
@@ -312,31 +334,22 @@
                             "
                         >
 
-                        <div
-                            class="d-flex justify-content-between mb-4"
-                        >
-
-                            <strong
-                                style="color: var(--insignia-white);"
-                            >
-                                Total
-                            </strong>
-
-                            <strong
-                                id="cartGrandTotal"
-                                style="color: var(--insignia-gold);"
-                            >
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong style="color: var(--insignia-white);">Total</strong>
+                            <strong id="cartGrandTotal" style="color: var(--insignia-gold);">
                                 ₹{{ number_format($total, 2) }}
                             </strong>
-
                         </div>
 
-                        <a
-                            href="{{ url('/checkout') }}"
-                            class="btn-insignia w-100"
-                        >
-                            Proceed to Checkout →
-                        </a>
+                        @if(session('applied_coupon.code'))
+                            <form method="POST" action="{{ route('cart.coupon.remove') }}" class="mb-3">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-secondary w-100">Remove Coupon</button>
+                            </form>
+                        @endif
+
+                        <a href="{{ url('/checkout') }}" class="btn-insignia w-100">Proceed to Checkout →</a>
 
                     </div>
 
@@ -503,10 +516,24 @@ document.addEventListener('DOMContentLoaded', function () {
                         if (cartTotal) {
 
                             cartTotal.textContent =
-                                '₹' + data.total;
+                                '₹' + data.subtotal;
 
                         }
 
+                        // Coupon discount
+                        const couponDiscountRow = document.getElementById('couponDiscountRow');
+                        const couponDiscount = document.getElementById('couponDiscount');
+
+                        if (couponDiscountRow && couponDiscount) {
+                            const discountValue = Number(data.discount || 0);
+                            if (discountValue > 0) {
+                                couponDiscountRow.classList.remove('d-none');
+                                couponDiscount.textContent = '-₹' + Number(discountValue).toFixed(2);
+                            } else {
+                                couponDiscountRow.classList.add('d-none');
+                                couponDiscount.textContent = '-₹0.00';
+                            }
+                        }
 
                         // Grand total
                         const grandTotal =
@@ -556,6 +583,88 @@ document.addEventListener('DOMContentLoaded', function () {
             );
 
         });
+
+    document.getElementById('couponForm')?.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': formData.get('_token')
+            },
+            body: formData
+        })
+        .then(function (response) {
+            return response.json().then(function (data) {
+                if (!response.ok) {
+                    throw new Error(data.message || 'Coupon could not be applied.');
+                }
+                return data;
+            });
+        })
+        .then(function (data) {
+            const status = document.getElementById('couponStatus');
+            if (status) {
+                status.textContent = 'Coupon applied: ' + data.code;
+                status.style.color = 'var(--insignia-gold)';
+            }
+
+            const couponDiscountRow = document.getElementById('couponDiscountRow');
+            const couponDiscount = document.getElementById('couponDiscount');
+
+            if (couponDiscountRow && couponDiscount) {
+                couponDiscountRow.classList.remove('d-none');
+                couponDiscount.textContent = '-₹' + Number(data.discount).toFixed(2);
+            }
+
+            const cartTotal = document.getElementById('cartTotal');
+            if (cartTotal) {
+                cartTotal.textContent = '₹' + data.subtotal;
+            }
+
+            const grandTotal = document.getElementById('cartGrandTotal');
+            if (grandTotal) {
+                grandTotal.textContent = '₹' + data.total;
+            }
+
+            const couponInput = document.getElementById('couponCode');
+            if (couponInput) {
+                couponInput.value = data.code;
+            }
+
+            const existingRemoveForm = document.querySelector('form[action="{{ route('cart.coupon.remove') }}"]');
+            if (!existingRemoveForm) {
+                const removeForm = document.createElement('form');
+                removeForm.method = 'POST';
+                removeForm.action = '{{ route('cart.coupon.remove') }}';
+                removeForm.className = 'mb-3';
+                removeForm.innerHTML = '@csrf @method("DELETE") <button type="submit" class="btn btn-outline-secondary w-100">Remove Coupon</button>';
+                form.parentNode.insertBefore(removeForm, form.nextSibling);
+            }
+        })
+        .catch(function (error) {
+            const status = document.getElementById('couponStatus');
+            if (status) {
+                status.textContent = error.message;
+                status.style.color = '#ff8b8b';
+            }
+        })
+        .finally(function () {
+            if (submitButton) {
+                submitButton.disabled = false;
+            }
+        });
+    });
 
 });
 </script>

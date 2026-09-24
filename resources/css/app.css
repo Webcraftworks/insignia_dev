@@ -208,6 +208,24 @@ section {
     color: var(--insignia-muted);
 }
 
+.insignia-form-box,
+.insignia-form-control {
+    width: 100%;
+    border: 1px solid var(--insignia-border);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--insignia-white);
+    border-radius: 2px;
+    min-height: 50px;
+    padding: 12px 14px;
+    line-height: 1.6;
+}
+
+.insignia-form-control:focus {
+    outline: none;
+    border-color: var(--insignia-gold);
+    box-shadow: 0 0 0 0.15rem rgba(201, 161, 90, 0.15);
+}
+
 /* =========================================================
    Buttons
    ========================================================= */

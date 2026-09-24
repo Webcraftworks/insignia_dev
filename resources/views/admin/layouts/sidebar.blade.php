@@ -128,10 +128,10 @@
 
 
         {{-- Orders --}}
-        {{-- Route abhi nahi diya hai --}}
         <a
-            href="#"
-            class="admin-nav-link"
+            href="{{ route('admin.orders.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
         >
 
             <i class="bi bi-cart3"></i>
@@ -268,6 +268,21 @@
 
             <span>
                 Announcements
+            </span>
+
+        </a>
+
+        {{-- Coupons --}}
+        <a
+            href="{{ route('admin.coupons.index') }}"
+            class="admin-nav-link
+                {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}"
+        >
+
+            <i class="bi bi-ticket-perforated"></i>
+
+            <span>
+                Coupons
             </span>
 
         </a>

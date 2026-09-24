@@ -11,6 +11,7 @@ class Design extends Model
     protected $fillable = [
         'user_id',
         'design_image_path',
+        'logo_image_path',
         'canvas_json',
     ];
 

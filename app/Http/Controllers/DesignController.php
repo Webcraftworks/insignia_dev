@@ -52,6 +52,11 @@ class DesignController extends Controller
                 'string',
             ],
 
+            'logo_image' => [
+                'nullable',
+                'string',
+            ],
+
             'canvas_json' => [
                 'nullable',
             ],
@@ -114,9 +119,31 @@ class DesignController extends Controller
             $image
         );
 
+        $logoFilename = null;
+
+        if (!empty($validated['logo_image']) && str_starts_with($validated['logo_image'], 'data:image/')) {
+            $logoImageData = preg_replace(
+                '/^data:image\/\w+;base64,/',
+                '',
+                $validated['logo_image']
+            );
+
+            $logoImage = base64_decode($logoImageData, true);
+
+            if ($logoImage !== false) {
+                $logoFilename = 'designs/logos/' . uniqid('', true) . '.png';
+
+                Storage::disk('public')->put(
+                    $logoFilename,
+                    $logoImage
+                );
+            }
+        }
+
         $design = Design::create([
             'user_id' => auth('web')->id(),
             'design_image_path' => $filename,
+            'logo_image_path' => $logoFilename,
             'canvas_json' => $validated['canvas_json'] ?? null,
         ]);
 

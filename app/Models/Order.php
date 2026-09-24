@@ -19,10 +19,14 @@ class Order extends Model
         'payment_method',
         'advance_amount',
         'remaining_amount',
+        'coupon_code',
+        'coupon_discount',
+        'shipping_address',
     ];
 
     protected $casts = [
         'total_amount' => 'decimal:2',
+        'coupon_discount' => 'decimal:2',
     ];
 
     public function user(): BelongsTo

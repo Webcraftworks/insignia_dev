@@ -144,6 +144,29 @@
                     </div>
 
 
+                    @if($savedAddresses->isNotEmpty())
+                        <div class="insignia-card p-4 mb-4">
+                            <h3 class="insignia-serif mb-4" style="color: var(--insignia-white);">Saved Addresses</h3>
+                            <div class="row g-3">
+                                @foreach($savedAddresses as $savedAddress)
+                                    <div class="col-md-6">
+                                        <label class="d-block border rounded p-3 h-100" style="border-color: var(--insignia-border) !important; background: rgba(255,255,255,0.02); cursor: pointer; color: var(--insignia-white);">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <strong>{{ $savedAddress->is_default ? 'Primary' : 'Secondary' }}</strong>
+                                                <input type="radio" name="saved_address_id" value="{{ $savedAddress->id }}" {{ old('saved_address_id', $savedAddress->is_default ? $savedAddress->id : null) == $savedAddress->id ? 'checked' : '' }}>
+                                            </div>
+                                            <div style="color: var(--insignia-muted); line-height: 1.7;">
+                                                {{ $savedAddress->address_line }}<br>
+                                                {{ $savedAddress->city }}, {{ $savedAddress->state }}<br>
+                                                {{ $savedAddress->pincode }}
+                                            </div>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Delivery Address --}}
                     <div class="insignia-card p-4">
 
@@ -399,6 +422,13 @@
                         >
 
 
+                        @if($discount > 0)
+                            <div class="d-flex justify-content-between mb-3" style="color: var(--insignia-muted);">
+                                <span>Coupon Discount</span>
+                                <span>-₹{{ number_format($discount, 2) }}</span>
+                            </div>
+                        @endif
+
                         <div
                             class="d-flex justify-content-between mb-4"
                         >
@@ -415,7 +445,7 @@
                                     font-size: 20px;
                                 "
                             >
-                                ₹{{ number_format($total, 2) }}
+                                ₹{{ number_format($grandTotal ?? $total, 2) }}
                             </strong>
 
                         </div>

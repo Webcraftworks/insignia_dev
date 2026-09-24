@@ -473,51 +473,54 @@
                         </label>
 
 
-                        {{-- COD --}}
-                        <label
-                            class="payment-option"
-                            for="payment_cod"
-                        >
-
-                            <input
-                                type="radio"
-                                name="payment_method"
-                                id="payment_cod"
-                                value="cod"
+                        @if($has_cod_available)
+                            {{-- COD --}}
+                            <label
+                                class="payment-option"
+                                for="payment_cod"
                             >
 
-                            <span class="custom-radio"></span>
+                                <input
+                                    type="radio"
+                                    name="payment_method"
+                                    id="payment_cod"
+                                    value="cod"
+                                >
 
-                            <div class="payment-option-content">
+                                <span class="custom-radio"></span>
 
-                                <div class="payment-option-title">
-                                    Cash on Delivery
+                                <div class="payment-option-content">
+
+                                    <div class="payment-option-title">
+                                        Cash on Delivery
+                                    </div>
+
+                                    <div class="payment-option-description">
+                                        ₹{{ number_format($advance_amount, 2) }} advance payment required
+                                    </div>
+
                                 </div>
 
-                                <div class="payment-option-description">
-                                    ₹100 advance payment required
+                                <div class="payment-option-amount">
+                                    ₹{{ number_format($advance_amount, 2) }}
                                 </div>
 
-                            </div>
-
-                            <div class="payment-option-amount">
-                                ₹100.00
-                            </div>
-
-                        </label>
+                            </label>
+                        @endif
 
                     </div>
 
 
-                    {{-- COD Breakdown --}}
-                    <div
-                        id="codBreakdown"
-                        class="mt-4 p-3 d-none"
-                        style="
-                            background: #151a22;
-                            border: 1px solid var(--insignia-border);
-                        "
-                    >
+                    @if($has_cod_available)
+                        {{-- COD Breakdown --}}
+                        <div
+                            id="codBreakdown"
+                            class="mt-4 p-3 d-none"
+                            style="
+                                background: #151a22;
+                                border: 1px solid var(--insignia-border);
+                            "
+                        >
 
                         <div class="d-flex justify-content-between mb-2">
 
@@ -538,7 +541,7 @@
                             </span>
 
                             <span style="color: var(--insignia-white);">
-                                ₹100.00
+                                ₹{{ number_format($advance_amount, 2) }}
                             </span>
 
                         </div>
@@ -550,12 +553,13 @@
                             </span>
 
                             <strong style="color: var(--insignia-gold);">
-                                ₹{{ number_format(max(0, $total - 100), 2) }}
+                                ₹{{ number_format(max(0, $total - $advance_amount), 2) }}
                             </strong>
 
                         </div>
 
-                    </div>
+                        </div>
+                    @endif
 
 
                     <button
@@ -591,16 +595,20 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('proceedPaymentBtn');
 
     const total = {{ (float) $total }};
+    const advanceAmount = {{ (float) $advance_amount }};
 
+    if (!razorpay) {
+        return;
+    }
 
     function updatePaymentMethod() {
 
-        if (cod.checked) {
+        if (cod && cod.checked) {
 
             breakdown.classList.remove('d-none');
 
             button.textContent =
-                'Pay ₹100.00 Advance →';
+                'Pay ₹' + advanceAmount.toFixed(2) + ' Advance →';
 
         } else {
 
@@ -619,11 +627,12 @@ document.addEventListener('DOMContentLoaded', function () {
         updatePaymentMethod
     );
 
-    cod.addEventListener(
-        'change',
-        updatePaymentMethod
-    );
-
+    if (cod) {
+        cod.addEventListener(
+            'change',
+            updatePaymentMethod
+        );
+    }
 
     updatePaymentMethod();
 
@@ -648,7 +657,7 @@ document.addEventListener('DOMContentLoaded', function () {
     paymentButton.addEventListener('click', function () {
 
         const paymentMethod =
-            codRadio.checked
+            codRadio && codRadio.checked
                 ? 'cod'
                 : 'razorpay';
 
@@ -769,7 +778,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (codRadio.checked) {
 
             paymentButton.textContent =
-                'Pay ₹100.00 Advance →';
+                'Pay ₹' + advanceAmount.toFixed(2) + ' Advance →';
 
         } else {
 

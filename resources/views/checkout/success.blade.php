@@ -88,19 +88,36 @@
 
             <div class="mt-4">
 
-                <div style="color: var(--insignia-muted);">
-                    Amount Paid
-                </div>
+                @if($order->payment_method === 'cod')
+                    <div style="color: var(--insignia-muted);">
+                        Advance Paid
+                    </div>
 
-                <div
-                    class="h3"
-                    style="color: var(--insignia-white);"
-                >
-                    ₹{{ number_format(
-                        $order->total_amount,
-                        2
-                    ) }}
-                </div>
+                    <div
+                        class="h3"
+                        style="color: var(--insignia-white);"
+                    >
+                        ₹{{ number_format((float) ($order->advance_amount ?? 0), 2) }}
+                    </div>
+
+                    <div class="mt-3" style="color: var(--insignia-muted);">
+                        Remaining Due on Delivery: ₹{{ number_format((float) ($order->remaining_amount ?? max(0, (float) $order->total_amount - (float) ($order->advance_amount ?? 0))), 2) }}
+                    </div>
+                @else
+                    <div style="color: var(--insignia-muted);">
+                        Amount Paid
+                    </div>
+
+                    <div
+                        class="h3"
+                        style="color: var(--insignia-white);"
+                    >
+                        ₹{{ number_format(
+                            $order->total_amount,
+                            2
+                        ) }}
+                    </div>
+                @endif
 
             </div>
 

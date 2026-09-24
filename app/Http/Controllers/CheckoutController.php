@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use App\Models\Design;
 use App\Models\Order;
 use App\Models\OrderItem;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,55 @@ use Razorpay\Api\Api;
 
 class CheckoutController extends Controller
 {
+    private function orderSupportsCod(Order $order): bool
+    {
+        return $order->items->contains(function ($item) {
+            $product = $item->product;
+
+            if (!$product) {
+                return false;
+            }
+
+            return (bool) ($product->coupon_available ?? false)
+                && (float) ($product->advance_amount ?? 0) > 0;
+        });
+    }
+
+    private function resolveOrderAdvanceAmount(Order $order): float
+    {
+        $advanceAmount = $order->items
+            ->filter(function ($item) {
+                $product = $item->product;
+
+                if (!$product) {
+                    return false;
+                }
+
+                return (bool) ($product->coupon_available ?? false);
+            })
+            ->sum(function ($item) {
+                return (float) ($item->product?->advance_amount ?? 0);
+            });
+
+        return max(0.0, (float) $advanceAmount);
+    }
+
+    private function resolveAppliedCouponMeta(Request $request): array
+    {
+        $sessionCoupon = $request->session()->get('applied_coupon');
+        $couponCode = trim((string) ($request->session()->get('applied_coupon.code') ?? ($sessionCoupon['code'] ?? '')));
+        $couponDiscount = (float) $request->session()->get('coupon_discount', 0);
+
+        if ($couponCode === '' && is_array($sessionCoupon) && !empty($sessionCoupon['code'])) {
+            $couponCode = trim((string) $sessionCoupon['code']);
+        }
+
+        return [
+            'code' => $couponCode,
+            'discount' => $couponDiscount,
+        ];
+    }
+
     public function index(Request $request): View|RedirectResponse
     {
         $cart = $request->session()->get('cart', []);
@@ -58,11 +108,26 @@ class CheckoutController extends Controller
 
         })->filter();
 
-        $total = $items->sum('subtotal');
+        $summary = CartController::resolveCartSummary(
+            $cart,
+            $request->session()->get('applied_coupon.code')
+        );
+
+        $total = $summary['subtotal'];
+        $discount = $summary['discount'];
+        $grandTotal = $summary['total'];
+        $user = Auth::user();
+
+        $savedAddresses = $user instanceof \App\Models\User
+            ? $user->addresses()->orderByDesc('is_default')->get()
+            : collect();
 
         return view('checkout.index', compact(
             'items',
-            'total'
+            'total',
+            'discount',
+            'grandTotal',
+            'savedAddresses'
         ));
     }
 
@@ -125,8 +190,32 @@ class CheckoutController extends Controller
                 'required',
                 'digits:6',
             ],
+            'saved_address_id' => [
+                'nullable',
+                'exists:addresses,id',
+            ],
         ]);
 
+        $selectedAddress = null;
+
+        if ($request->filled('saved_address_id')) {
+            $user = Auth::user();
+
+            if ($user instanceof \App\Models\User) {
+                $selectedAddress = $user->addresses()->find($request->saved_address_id);
+            } else {
+                $selectedAddress = null;
+            }
+        }
+
+        if ($selectedAddress) {
+            $validated['address_line_1'] = $selectedAddress->address_line;
+            $validated['address_line_2'] = '';
+            $validated['landmark'] = '';
+            $validated['city'] = $selectedAddress->city;
+            $validated['state'] = $selectedAddress->state;
+            $validated['pincode'] = $selectedAddress->pincode;
+        }
 
         $cart = $request->session()->get(
             'cart',
@@ -148,10 +237,20 @@ class CheckoutController extends Controller
         try {
 
             $order = DB::transaction(function () use (
-                $cart
+                $cart,
+                $request,
+                $validated
             ) {
 
-                $total = 0;
+                $sessionCoupon = $this->resolveAppliedCouponMeta($request);
+                $summary = CartController::resolveCartSummary(
+                    $cart,
+                    $sessionCoupon['code']
+                );
+
+                $total = $summary['total'];
+                $couponCode = $sessionCoupon['code'];
+                $couponDiscount = (float) ($sessionCoupon['discount'] > 0 ? $sessionCoupon['discount'] : $summary['discount']);
 
                 $orderItems = [];
 
@@ -249,7 +348,7 @@ class CheckoutController extends Controller
 
                         $design = Design::where('id', $designId)
                             ->where(function ($query) {
-                                $query->where('user_id', auth('web')->id())
+                                $query->where('user_id', Auth::id())
                                     ->orWhere(function ($query) {
                                         $query->whereNull('user_id')
                                             ->whereIn(
@@ -284,10 +383,6 @@ class CheckoutController extends Controller
                         (float) $unitPrice
                         * $quantity;
 
-
-                    $total += $subtotal;
-
-
                     $orderItems[] = [
 
                         'product_id' =>
@@ -304,6 +399,9 @@ class CheckoutController extends Controller
 
                         'design_id' =>
                             $designId,
+
+                        'final_design_image_path' =>
+                            $designId ? ($design?->logo_image_path ?? $design?->design_image_path ?? null) : null,
                     ];
                 }
 
@@ -314,10 +412,25 @@ class CheckoutController extends Controller
                 |--------------------------------------------------------------------------
                 */
 
+                $shippingAddress = trim(implode(', ', array_filter([
+                    $validated['address_line_1'] ?? null,
+                    $validated['address_line_2'] ?? null,
+                    $validated['landmark'] ?? null,
+                    $validated['city'] ?? null,
+                    $validated['state'] ?? null,
+                    $validated['pincode'] ?? null,
+                ], function ($value) {
+                    return $value !== null && $value !== '';
+                })));
+
+                if ($shippingAddress === '') {
+                    throw new \RuntimeException('Please provide a valid shipping address before placing the order.');
+                }
+
                 $order = Order::create([
 
                     'user_id' =>
-                        auth()->id(),
+                        Auth::id(),
 
                     'order_number' =>
                         'INS-' .
@@ -341,7 +454,23 @@ class CheckoutController extends Controller
 
                     'gst_invoice_number' =>
                         null,
+
+                    'coupon_code' =>
+                        $couponCode,
+
+                    'coupon_discount' =>
+                        $couponDiscount,
+
+                    'shipping_address' =>
+                        $shippingAddress,
                 ]);
+
+                if ($couponCode !== '' || $couponDiscount > 0) {
+                    $order->forceFill([
+                        'coupon_code' => $couponCode,
+                        'coupon_discount' => $couponDiscount,
+                    ])->save();
+                }
 
 
                 /*
@@ -373,7 +502,7 @@ class CheckoutController extends Controller
                             $item['design_id'],
 
                         'final_design_image_path' =>
-                            null,
+                            $item['final_design_image_path'] ?? null,
                     ]);
                 }
 
@@ -466,7 +595,7 @@ class CheckoutController extends Controller
             'items.design',
         ])
             ->where('id', $orderId)
-            ->where('user_id', auth()->id())
+            ->where('user_id', Auth::id())
             ->first();
 
         if (!$order) {
@@ -478,6 +607,9 @@ class CheckoutController extends Controller
                 );
         }
 
+        $advanceAmount = $this->resolveOrderAdvanceAmount($order);
+        $hasCodAvailable = $this->orderSupportsCod($order);
+
         return view(
             'checkout.payment',
             [
@@ -485,6 +617,8 @@ class CheckoutController extends Controller
                 'checkout' => $checkout,
                 'items' => $order->items,
                 'total' => (float) $order->total_amount,
+                'advance_amount' => $advanceAmount,
+                'has_cod_available' => $hasCodAvailable,
             ]
         );
     }
@@ -540,7 +674,14 @@ class CheckoutController extends Controller
 
         if ($validated['payment_method'] === 'cod') {
 
-            $advanceAmount = 100;
+            if (!$this->orderSupportsCod($order)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'COD is not available for this order.',
+                ], 422);
+            }
+
+            $advanceAmount = $this->resolveOrderAdvanceAmount($order);
 
             if ((float) $order->total_amount <= $advanceAmount) {
                 return response()->json([
