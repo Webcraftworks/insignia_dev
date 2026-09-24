@@ -53,4 +53,14 @@ class Product extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function averageRating(): float
+    {
+        $average = $this->reviews()
+            ->where('status', 'approved')
+            ->where('type', 'product_review')
+            ->average('rating');
+
+        return $average ? round((float) $average, 1) : 0.0;
+    }
 }

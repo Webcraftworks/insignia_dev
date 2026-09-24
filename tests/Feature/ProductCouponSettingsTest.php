@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use ReflectionMethod;
@@ -73,6 +74,103 @@ class ProductCouponSettingsTest extends TestCase
             'coupon_amount' => '250.00',
             'advance_amount' => '150.00',
         ]);
+    }
+
+    public function test_product_average_rating_uses_approved_reviews_only(): void
+    {
+        if (!Schema::hasTable('users')) {
+            Schema::create('users', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('email')->unique();
+                $table->timestamp('email_verified_at')->nullable();
+                $table->string('password');
+                $table->rememberToken();
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('categories')) {
+            Schema::create('categories', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('slug')->unique();
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('products')) {
+            Schema::create('products', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('category_id')->constrained('categories');
+                $table->string('name');
+                $table->string('slug')->unique();
+                $table->decimal('base_price', 12, 2)->default(0);
+                $table->enum('status', ['active', 'inactive'])->default('active');
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('reviews')) {
+            Schema::create('reviews', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
+                $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+                $table->string('type')->default('product_review');
+                $table->unsignedTinyInteger('rating');
+                $table->text('comment');
+                $table->string('image_path')->nullable();
+                $table->enum('status', ['approved', 'pending', 'rejected'])->default('pending');
+                $table->timestamps();
+            });
+        }
+
+        $user = User::firstOrCreate([
+            'email' => 'reviewer@example.com',
+        ], [
+            'name' => 'Reviewer',
+            'password' => bcrypt('password'),
+        ]);
+
+        $category = Category::firstOrCreate([
+            'name' => 'Apparel',
+            'slug' => 'apparel',
+        ]);
+
+        $product = Product::firstOrCreate([
+            'slug' => 'custom-hoodie-average-rating-test',
+        ], [
+            'category_id' => $category->id,
+            'name' => 'Custom Hoodie',
+            'base_price' => 1499.00,
+            'status' => 'active',
+        ]);
+
+        $product->reviews()->createMany([
+            [
+                'user_id' => $user->id,
+                'type' => 'product_review',
+                'rating' => 5,
+                'comment' => 'Excellent quality and finish.',
+                'status' => 'approved',
+            ],
+            [
+                'user_id' => $user->id,
+                'type' => 'product_review',
+                'rating' => 3,
+                'comment' => 'Good but could be better.',
+                'status' => 'approved',
+            ],
+            [
+                'user_id' => $user->id,
+                'type' => 'product_review',
+                'rating' => 1,
+                'comment' => 'This is pending and should be ignored.',
+                'status' => 'pending',
+            ],
+        ]);
+
+        $this->assertSame(4.0, $product->averageRating());
     }
 
     public function test_cod_is_not_available_when_product_has_cod_disabled(): void

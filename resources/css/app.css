@@ -423,6 +423,21 @@ section {
     box-shadow: none;
 }
 
+.insignia-mobile-account-trigger {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 !important;
+    justify-content: center;
+    border-radius: 50%;
+    display: inline-flex !important;
+    align-items: center;
+}
+
+.insignia-mobile-account-trigger::after {
+    display: none !important;
+}
+
 .insignia-account-trigger:hover,
 .insignia-account-trigger:focus,
 .insignia-account-trigger.show {
@@ -441,6 +456,7 @@ section {
     border-radius: 50%;
     background: rgba(201, 161, 90, 0.12);
     color: var(--insignia-gold);
+    flex-shrink: 0;
 }
 
 .insignia-account-name {
@@ -488,6 +504,17 @@ section {
 .insignia-account-dropdown .logout-item:focus {
     background: rgba(220, 53, 69, 0.12);
     color: #ffb6b6;
+}
+
+.insignia-mobile-auth-links {
+    gap: 0.35rem;
+}
+
+.insignia-mobile-auth-link {
+    font-size: 11px;
+    padding: 0.45rem 0.7rem;
+    border-radius: 999px;
+    white-space: nowrap;
 }
 
 .insignia-shop-hero {
@@ -559,6 +586,32 @@ section {
     color: var(--insignia-white);
     background: rgba(201, 161, 90, 0.08);
     border-color: rgba(201, 161, 90, 0.2);
+}
+
+.insignia-mobile-category-filter {
+    position: relative;
+}
+
+.insignia-shop-category-select {
+    min-height: 48px;
+    border: 1px solid var(--insignia-border);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--insignia-white);
+    font-weight: 600;
+    padding-left: 1rem;
+    padding-right: 2.5rem;
+    box-shadow: none;
+}
+
+.insignia-shop-category-select:focus {
+    border-color: var(--insignia-gold);
+    box-shadow: 0 0 0 0.2rem rgba(201, 161, 90, 0.15);
+}
+
+.insignia-shop-category-select option {
+    background: #111;
+    color: var(--insignia-white);
 }
 
 .insignia-product-card {
@@ -1037,9 +1090,25 @@ section {
         margin-top: 0.5rem;
     }
 
+    .d-lg-none .insignia-cart-link,
+    .d-lg-none .insignia-account-trigger,
+    .d-lg-none .insignia-mobile-account-trigger {
+        margin-right: 0;
+    }
+
     .insignia-account-trigger {
         width: 100%;
         justify-content: center;
+    }
+
+    .insignia-mobile-account-trigger {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+    }
+
+    .d-lg-none {
+        gap: 0.5rem !important;
     }
 
     .insignia-cart-link {

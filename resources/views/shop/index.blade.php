@@ -62,7 +62,30 @@
 
         <div class="row g-5">
             <aside class="col-lg-3">
-                <div class="insignia-category-card insignia-card h-100 p-4">
+                <div class="insignia-mobile-category-filter d-lg-none mb-4">
+                    <div class="small text-uppercase mb-2 insignia-section-kicker">
+                        Categories
+                    </div>
+
+                    <select
+                        class="form-select insignia-shop-category-select"
+                        aria-label="Select category"
+                        onchange="if(this.value) window.location.href = this.value;"
+                    >
+                        <option value="{{ route('shop.index') }}" {{ !isset($category) ? 'selected' : '' }}>All Products</option>
+
+                        @foreach($categories as $item)
+                            <option
+                                value="{{ route('shop.category', $item->slug) }}"
+                                {{ isset($category) && $category->id === $item->id ? 'selected' : '' }}
+                            >
+                                {{ $item->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="insignia-category-card insignia-card h-100 p-4 d-none d-lg-block">
                     <div class="small text-uppercase mb-3 insignia-section-kicker">
                         Categories
                     </div>
@@ -128,7 +151,11 @@
 
                                         <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                                             <span class="insignia-price">₹{{ number_format($product->base_price, 2) }}</span>
-                                            <span class="insignia-rating"><i class="bi bi-star-fill"></i> 4.9</span>
+                                            @php
+                                                $averageRating = $product->averageRating();
+                                                $ratingLabel = $averageRating > 0 ? number_format($averageRating, 1) : 'New';
+                                            @endphp
+                                            <span class="insignia-rating"><i class="bi bi-star-fill"></i> {{ $ratingLabel }}</span>
                                         </div>
 
                                         <div class="d-flex gap-2">

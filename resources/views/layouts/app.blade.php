@@ -81,6 +81,74 @@
 
             </a>
 
+            @php
+                $cartCount = collect(session('cart', []))->sum('quantity');
+            @endphp
+
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <a
+                    href="{{ route('cart.index') }}"
+                    class="insignia-cart-link"
+                    aria-label="Shopping cart"
+                >
+                    <i class="bi bi-bag"></i>
+                    @if($cartCount > 0)
+                        <span class="badge insignia-cart-badge">
+                            {{ $cartCount }}
+                        </span>
+                    @endif
+                </a>
+
+                @guest('web')
+                    <a href="{{ route('login') }}" class="insignia-auth-link insignia-mobile-auth-link">Login</a>
+                @else
+                    <div class="dropdown insignia-account-menu">
+                        <button
+                            class="btn btn-link insignia-account-trigger insignia-mobile-account-trigger dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Account menu"
+                        >
+                            <span class="insignia-account-icon">
+                                <i class="bi bi-person-circle"></i>
+                            </span>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark insignia-account-dropdown">
+                            <li>
+                                <a class="dropdown-item" href="{{ route('account.profile') }}">
+                                    <i class="bi bi-person-lines-fill"></i>
+                                    Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('account.orders') }}">
+                                    <i class="bi bi-bag-check"></i>
+                                    Orders
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('account.addresses') }}">
+                                    <i class="bi bi-geo-alt"></i>
+                                    Address
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger logout-item">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endguest
+            </div>
+
             <button
                 class="navbar-toggler"
                 type="button"
@@ -162,28 +230,22 @@
 
                 </ul>
 
-                <div class="d-flex align-items-center gap-3 insignia-nav-actions">
+                <div class="d-none d-lg-flex align-items-center gap-3 insignia-nav-actions">
+                    <a
+                        href="{{ route('cart.index') }}"
+                        class="insignia-cart-link"
+                        aria-label="Shopping cart"
+                    >
+                        <i class="bi bi-bag"></i>
+
+                        @if($cartCount > 0)
+                            <span class="badge insignia-cart-badge">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
+                    </a>
 
                     @auth('web')
-                        <a
-                            href="{{ route('cart.index') }}"
-                            class="insignia-cart-link"
-                            aria-label="Shopping cart"
-                        >
-                            <i class="bi bi-bag"></i>
-                            @php
-                                $cartCount = collect(
-                                    session('cart', [])
-                                )->sum('quantity');
-                            @endphp
-
-                            @if($cartCount > 0)
-                                <span class="badge insignia-cart-badge">
-                                    {{ $cartCount }}
-                                </span>
-                            @endif
-                        </a>
-
                         <div class="dropdown insignia-account-menu">
                             <button
                                 class="btn btn-link insignia-account-trigger dropdown-toggle"
@@ -245,7 +307,6 @@
                             Register
                         </a>
                     @endauth
-
                 </div>
 
             </div>
